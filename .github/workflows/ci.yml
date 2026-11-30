@@ -129,7 +129,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: No requirement pending (strict traceability)
-        run: python3 -I tools/check_capstone_traceability.py --strict 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+        # A step with no `shell:` runs under `bash -e {0}`, WITHOUT pipefail: the pipe would return
+        # tee's status and hide the checker's failure (found in PR #12 review).
+        run: |
+          set -o pipefail
+          python3 -I tools/check_capstone_traceability.py --strict 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Coverage gate armed
         if: always()
         run: REQUIRE_ARMED=1 bash tools/capstone_gates.sh coverage

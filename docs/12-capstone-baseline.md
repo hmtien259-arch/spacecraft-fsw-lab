@@ -26,16 +26,43 @@ One FreeRTOS application (POSIX port), four layers, each from the labs:
  uplink buffer -> command task -> tc_parse/dispatch -> TM[1,x], TM[17,2] -> obdh_ingest
 ```
 
-Proposed task set, to be fixed in Session 14 (SW-RT-01 orders the periodic tasks by period). Lab 02
-had sampler 200 ms and reporter 1 s; the new tasks are slotted between them:
+Task set for Session 14 (SW-RT-01 orders the periodic tasks by period). Lab 02 had sampler 200 ms
+and reporter 1 s; the new tasks are slotted between them.
 
-| Task | Period | Priority (high to low) | Note |
+**Priority column = the actual FreeRTOS value.** In FreeRTOS a larger number is a higher priority
+(`tskIDLE_PRIORITY` = 0 is the lowest). Lab 02's `configMAX_PRIORITIES` is 7, so the values are
+0 to 6, and the timer daemon task takes 6 (`configMAX_PRIORITIES - 1`). The application tasks use
+1 to 5, written as `tskIDLE_PRIORITY + n`, the same form lab 02 uses.
+
+| Task | Release | FreeRTOS priority | Note |
 |---|---|---|---|
-| sampler | 200 ms | 1 | lab 02, kicks the watchdog |
-| FDIR / monitor | 200 ms after the sample, or event-driven | 2 | runs the generated FDIR step |
-| command | aperiodic, blocks on the uplink queue | placed by urgency | like lab 02's safe-mode task, aperiodic tasks are listed with a reason |
-| telemetry | 1 s HK cycle | 3 | builds HK TM, drives `obdh_tick()` |
-| reporter | 1 s | 4 (lowest) | lab 02, console / OBDH HK |
+| sampler | periodic, 200 ms (`vTaskDelayUntil`) | `tskIDLE_PRIORITY + 5` (highest application task) | lab 02, kicks the watchdog |
+| FDIR / monitor | **event-driven**: blocks on the sample queue, released by each sample | `tskIDLE_PRIORITY + 4` | runs monitors, watchdog check and the generated FDIR step |
+| command | aperiodic, blocks on the uplink queue | `tskIDLE_PRIORITY + 3` | placed by urgency (reason below) |
+| telemetry | periodic, 1 s HK cycle | `tskIDLE_PRIORITY + 2` | builds HK TM, drives `obdh_tick()` |
+| reporter | periodic, 1 s | `tskIDLE_PRIORITY + 1` (lowest application task) | lab 02, console / OBDH HK |
+
+**Sampler versus FDIR (equal rate, deliberate order).** Both run once per 200 ms, so rate-monotonic
+assignment does not order them. The order comes from the data dependency:
+- FDIR judges the sample the sampler has just produced. If FDIR ranked higher and both were
+  released by the same tick, FDIR would run first on the previous cycle's sample. Every detection
+  would then be one cycle (200 ms) late, and with the 2-cycle persistence filter that is a third
+  of the confirmation time.
+- FDIR is therefore not given its own 200 ms timer. It blocks on the sample queue, so it is
+  released exactly when a fresh sample exists, with no phase offset to tune and no way of
+  reading a stale or missing sample.
+- With the sampler higher, posting to the queue does not preempt the sampler mid-cycle. FDIR runs
+  as soon as the sampler blocks again, so its response latency is bounded by the sampler's
+  remaining execution time, not by any lower-priority task.
+- FDIR's urgency is met by ranking it above everything else: a burst of telecommands or a slow
+  HK build can never delay fault handling.
+
+**Command (aperiodic).** It sits below FDIR, so a TC flood cannot delay fault response. It sits
+above telemetry and reporter, so a command is verified (TM[1,1]) without waiting behind an HK
+build.
+
+The SW-RT-01 test asserts this table, including the sampler-above-FDIR tie order, from the
+priorities the application actually passes to `xTaskCreate()`.
 
 ## What was frozen and what changed from the brief
 
