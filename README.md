@@ -59,3 +59,5 @@ and why is in `docs/11-ci-vv.md`; the requirement-to-test matrix is
 Sessions 2 through 12: Foundation and Core complete, model-based development and V&V / CI done.
 Session 13: capstone scope baseline frozen (`capstone/`, `docs/12-capstone-baseline.md`); integration
 starts in Session 14 with SCN-02.
+Session 14: lab 03/04 modules moved into `capstone/src`, the FreeRTOS application and scenario
+harness built, SCN-02 passing end to end (`docs/13-capstone-integration.md`).
