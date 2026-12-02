@@ -30,10 +30,10 @@ headers):
 | SW-RT-02 | queues between sampler, telemetry, TC and FDIR tasks; state mutex (lab 02) | - | - | pending | test_shared_state_under_mutex, plus review |
 | SW-TM-01 | HK packet builder (lab 03 `main.c` build path) | - | SCN-01 | pending | test_hk_packet_header |
 | SW-TM-02 | per-APID sequence counters (labs 03, 04, 05) | - | - | pending | test_seq_wrap_per_apid |
-| SW-TC-01 | `dispatch()` (lab 03) | - | - | pending | test_dispatch_by_pair |
-| SW-TC-02 | Service 17 handler in `uplink_handle_tc()` (lab 03) | - | SCN-02 | pending | test_conn_test_round_trip |
-| SW-TC-03 | `verify.c` Service 1 reports (lab 03) | - | SCN-02 | pending | test_verification_reports |
-| SW-TC-04 | `tc_parse()` / `dispatch()` (lab 03) | - | SCN-06 | pending | test_reject_unknown, test_reject_malformed |
+| SW-TC-01 | `dispatch()` / `cmd_find()` in `capstone/src/uplink.c`, reached through `obdh_ingest()` from the command task | `test_scn02_round_trip`, `test_reject_unknown` | - | verified | |
+| SW-TC-02 | Service 17 handler in `uplink_handle_tc()` (`capstone/src/uplink.c`), `build_conn_test_report()` (`verify.c`); command task, OBDH router, downlink task (`app.c`) | `test_scn02_round_trip` | SCN-02 | verified | |
+| SW-TC-03 | `build_verification()` (`capstone/src/verify.c`), ack-flag handling in `uplink_handle_tc()` | `test_scn02_round_trip`, `test_scn02_report_identity` | SCN-02 | verified | |
+| SW-TC-04 | `tc_parse()` (`capstone/src/tc.c`), `dispatch()` (`uplink.c`): rejection before execution | `test_reject_malformed`, `test_reject_unknown`, `test_reject_not_executed` | SCN-06 | verified | integrated test via `uplink_raw`; SCN-06 itself (with FI_BAD_TC) still to run |
 | SW-FD-01 | `monitor_power()`, `monitor_thermal()`, `monitor_battery()` (lab 05) | - | - | pending | test_monitor_classification |
 | SW-FD-02 | `watchdog_check()` (lab 05) | - | SCN-04 | pending | test_watchdog_stall |
 | SW-FD-03 | `fdir_step()`: generated step from the lab 06 model | - | SCN-03 | pending | test_escalate_safe |
@@ -49,8 +49,26 @@ headers):
 | SW-FI-01 | `capstone/tests/fault_inject.h` (FSW_TEST guard) | `test_fault_inject_isolation` | - | verified | nominal TU calling fault_inject() must not compile (CI capstone gate) |
 | SW-FI-02 | fault-injection hooks compile to constants when inactive | - | - | pending | test_no_injection_back_to_back |
 
-## Summary at the baseline
+## Scenario status
 
-28 requirements: 1 verified (SW-FI-01, by the header isolation check written with the
-interface), 27 pending. Three of the pending ones (SW-OB-03, SW-OB-06, SW-OB-07) need new code, not
-only integration of lab code.
+| Scenario | Status | Test program | Since |
+|---|---|---|---|
+| SCN-01 | pending | - | Session 15 |
+| SCN-02 | **passing** | `capstone/tests/test_scn02.c`, script `tests/scenarios/SCN-02.scn` | Session 14 |
+| SCN-03 | pending | - | |
+| SCN-04 | pending | - | |
+| SCN-05 | pending | - | |
+| SCN-06 | pending (rejection path already tested by `test_tc_reject.c`) | - | |
+
+## Summary
+
+| | Verified | Pending |
+|---|---|---|
+| Session 13 baseline | 1 (SW-FI-01) | 27 |
+| Session 14 (SCN-02) | 5 (SW-FI-01, SW-TC-01..04) | 23 |
+
+Rule for the Status column: a software (SW) requirement is verified when the tests named in
+"Verified by" pass. Its Scenario column is extra, system-level evidence, tracked in the table above:
+SW-TC-04 is verified by the integrated rejection tests while SCN-06 is still to run. A system (SYS)
+requirement is verified only by scenarios, when all of its scenarios pass. So SYS-02 stays pending
+although SCN-02 passes, because SCN-06 has not run.

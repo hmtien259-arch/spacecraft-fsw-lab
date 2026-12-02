@@ -1,0 +1,66 @@
+/* capstone/tests/harness.h - scenario harness for the capstone (test build, -DFSW_TEST).
+ *
+ * Reads a scenario script (format: capstone/scenarios.md), runs the real application with the
+ * simulated link under the FreeRTOS scheduler, and runs the scenario's checks on what the ground
+ * received. The run is bounded: it ends when the script's `end` cycle is reached, or fails loudly
+ * on a timeout, so a hang can never pass as success.
+ *
+ * Script commands supported so far: `contact on|off`, `uplink TC <service> <subtype> [ack=0xN]`,
+ * `uplink_raw <hex>`, `end`. `inject` and `clear` are refused with an error until the injector
+ * (capstone/tests/fault_inject.c) exists, so a fault scenario cannot run without its fault.
+ */
+#ifndef HARNESS_H
+#define HARNESS_H
+
+#include "app.h"
+#include "sim_link.h"
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define HARNESS_MAX_EVENTS 32u
+#define HARNESS_CYCLE_MS   20u /* one cycle in test runs: short, so CI stays fast */
+
+typedef struct {
+    char      path[128];
+    sim_event events[HARNESS_MAX_EVENTS];
+    sim_plan  plan;
+} scenario;
+
+/* Parses `path` into `s` (one cycle = cycle_ms). Returns 0, or -1 with a message in err. */
+int scenario_load(const char *path, uint32_t cycle_ms, scenario *s, char *err, size_t err_len);
+
+/* The first uplink event of the script at `cycle`, or NULL. */
+const sim_event *scenario_uplink_at(const scenario *s, uint32_t cycle);
+
+/* One downlinked packet, decoded (CCSDS primary header + PUS-C TM secondary header). */
+typedef struct {
+    uint32_t       cycle;    /* the cycle the ground received it in */
+    uint16_t       apid;
+    uint8_t        type;     /* 0 = TM */
+    uint16_t       seq;      /* CCSDS sequence count */
+    uint8_t        service;
+    uint8_t        subtype;
+    const uint8_t *data;     /* application data after the secondary header */
+    size_t         data_len;
+    const uint8_t *raw;
+    size_t         len;
+} tm_view;
+
+/* Decodes the capture log; returns the number of packets (at most max). The views stay valid until
+ * the next call. */
+size_t harness_downlink(tm_view *out, size_t max);
+
+/* Records one check result; prints the expression and location when it fails. */
+void harness_check(int ok, const char *expr, const char *file, int line);
+#define CHECK(cond) harness_check((cond) != 0, #cond, __FILE__, __LINE__)
+
+/* Loads the script, starts the application and the simulated ground station, runs the scheduler
+ * until the script has ended (plus two settling cycles), then calls checks(s) from a task, while
+ * the application is still running, and stops the scheduler. Prints "<label> PASS (n checks
+ * passed)" or "<label> FAIL". Returns 0 on pass, 1 on any failure (including load errors and
+ * timeouts). Call once per process: the scheduler cannot be restarted. */
+typedef void (*harness_checks_fn)(const scenario *s);
+int harness_run(const char *label, const char *path, harness_checks_fn checks);
+
+#endif /* HARNESS_H */
