@@ -28,7 +28,7 @@ open(f, "w", encoding="utf-8").write(s.replace(o, n, 1))
 PY
     ) || { echo "ERROR  $label: could not inject the fault"; missed=1; return; }
     local out rc
-    out="$(cd "$w" && SKIP_RTOS=1 OUT_DIR="$w/build/t" bash -c "$cmd" 2>&1)"; rc=$?
+    out="$(cd "$w" && SKIP_RTOS=1 FREERTOS_KERNEL="$ROOT/labs/02-rtos/FreeRTOS/FreeRTOS-Kernel" OUT_DIR="$w/build/t" bash -c "$cmd" 2>&1)"; rc=$?
     local why; why="$(grep -m1 -E 'FAIL|Assertion|error:|ERROR|MISMATCH|FAILED|Sanitizer|runtime error' <<<"$out" | cut -c1-110)"
     if [ $rc -ne 0 ]; then
         printf 'RED    %-62s %s\n' "$label" "$why"
@@ -43,7 +43,7 @@ PY
 T="bash tools/run_tests.sh"
 case_ RED   "invert the SAFE mode condition (HK-REQ-003)"            "$T" labs/01-foundation/hk_telemetry.c "s->bus_voltage < BUS" "s->bus_voltage > BUS"
 case_ RED   "FDIR escalation off by one (FDIR-REQ-005)"              "$T" labs/05-fdir/fdir.c "c->attempts >= FDIR_MAX_ATTEMPTS" "c->attempts > FDIR_MAX_ATTEMPTS"
-case_ RED   "compiler warning (unused variable) under -Werror"       "$T" labs/04-obdh/store.c "#include" $'static int unused_demo;\n#include'
+case_ RED   "compiler warning (unused variable) under -Werror"       "$T" capstone/src/store.c "#include" $'static int unused_demo;\n#include'
 case_ RED   "generated C edited by hand"                             "$T" labs/06-mbd/fdir_step_gen.c "FDIR_MAX_ATTEMPTS" "(FDIR_MAX_ATTEMPTS + 1)"
 case_ RED   "model edited, generated files not regenerated"          "$T" labs/06-mbd/fdir_model.txt "T12, MONITORING, OK,              NOMINAL" "T12, MONITORING, OK,              SAFE   "
 case_ RED   "requirement added with no test"                         "$T" labs/03-tmtc/requirements.md "| TMTC-REQ-008 | No truncated" $'| TMTC-REQ-009 | untested one | |\n| TMTC-REQ-008 | No truncated'
@@ -51,27 +51,35 @@ case_ RED   "test renamed, requirement still names the old one"      "$T" labs/0
 case_ RED   "test defined but no longer called"                      "$T" labs/03-tmtc/uplink_test.c $'    check_unknown_command();\n' ""
 case_ RED   "FDIR checks silently not linked into the binary"        "$T" labs/04-obdh/obdh_test.c "        fdir_selfcheck();" "        (void) 0;"
 case_ RED   "FDIR coverage drops (a test no longer called)"          "bash tools/coverage.sh" labs/05-fdir/fdir_test.c $'    check_defensive_paths();\n' $'    (void) check_defensive_paths;\n'
-case_ RED   "static analysis finding (null dereference)"             "bash tools/static_analysis.sh" labs/03-tmtc/verify.c "#include" $'void null_demo(int *out) { int *p = 0; if (out) { *p = 1; } }\n#include'
+case_ RED   "static analysis finding (null dereference)"             "bash tools/static_analysis.sh" capstone/src/verify.c "#include" $'void null_demo(int *out) { int *p = 0; if (out) { *p = 1; } }\n#include'
 MEM='void ccsds_parse_primary(const uint8_t *buf, ccsds_pri_hdr *h) {'
 MEMX=$'void ccsds_parse_primary(const uint8_t *buf, ccsds_pri_hdr *h) {\n    volatile uint8_t sink_demo = ((volatile uint8_t *) h)[sizeof(*h)]; (void) sink_demo;'
-case_ GREEN "memory error that changes no result: plain build"       "$T" labs/03-tmtc/ccsds.c "$MEM" "$MEMX"
-case_ RED   "the same memory error: sanitizer build"                 "SAN=1 bash tools/run_tests.sh" labs/03-tmtc/ccsds.c "$MEM" "$MEMX"
+case_ GREEN "memory error that changes no result: plain build"       "$T" capstone/src/ccsds.c "$MEM" "$MEMX"
+case_ RED   "the same memory error: sanitizer build"                 "SAN=1 bash tools/run_tests.sh" capstone/src/ccsds.c "$MEM" "$MEMX"
 
 # Capstone gates (Session 13).
 C="bash tools/check_traceability.sh"
 G="bash tools/capstone_gates.sh"
 case_ RED   "capstone requirement added, no traceability row"        "$C" capstone/requirements.md "| SW-FI-02 | With no" $'| SW-FI-03 | untested new one | test | new |\n| SW-FI-02 | With no'
-case_ RED   "capstone row marked verified with no test"              "$C" capstone/traceability.md "| - | SCN-02 | pending | test_conn" "| - | SCN-02 | verified | test_conn"
+case_ RED   "capstone row marked verified with no test"              "$C" capstone/traceability.md "| - | SCN-05 | pending | test_store" "| - | SCN-05 | verified | test_store"
 case_ RED   "capstone test named in traceability, never called"      "$C" capstone/tests/test_fault_inject.c $'    test_fault_inject_isolation();\n' ""
 case_ RED   "scenario coverage disagrees with traceability"          "$C" capstone/scenarios.md "| SYS-02, SW-TC-02, SW-TC-03 |" "| SYS-02, SW-TC-02 |"
 case_ RED   "fault injector visible in the nominal build (SW-FI-01)" "$G test" capstone/tests/fault_inject.h "#if defined(FSW_TEST)" "#if 1"
 case_ RED   "report outline loses a required section"                "$G report" capstone/report/outline.md "## 7. Limitations" "## 7. Hardware"
 case_ RED   "acceptance: a requirement still pending (--strict)"     "$C --strict" capstone/README.md "Capstone" "Capstone"
 case_ RED   "acceptance: coverage gate not armed"                    "REQUIRE_ARMED=1 $G coverage" capstone/README.md "Capstone" "Capstone"
-# The Session 13 brief's sketch, run as written (GNU grep): it passes on today's tree, where 27
+# Capstone application and SCN-02 (Session 14). SKIP_RTOS=0: these need the FreeRTOS kernel.
+A="SKIP_RTOS=0 $G test"
+case_ RED   "SCN-02: command task bypasses the OBDH router"          "$A" capstone/src/app.c "(void) obdh_ingest(&s_obdh, in.data, in.len);" "(void) in;"
+case_ RED   "SCN-02: completion report not sent (ack flag ignored)"  "$A" capstone/src/uplink.c "} else if (tc.ack_flags & PUS_ACK_COMPLETE) {" "} else if (0) {"
+case_ RED   "SCN-02: Service 1 report quotes the wrong command"      "$A" capstone/src/verify.c "out[n++] = (uint8_t) (cmd_seq_ctrl & 0xFFu);" "out[n++] = 0;"
+case_ RED   "SCN-02 checks silently not run"                         "$A" capstone/tests/test_scn02.c 'return harness_run("SCN-02", script, scn02_checks);' "(void) script; (void) scn02_checks; return 0;"
+case_ RED   "harness: ground station hangs (timeout guard)"          "$A" capstone/src/sim_link.c $'    s_done = 1;\n    vTaskDelete(NULL);' "    for (;;) { vTaskDelay(pdMS_TO_TICKS(1000)); }"
+case_ RED   "harness: scenario script has no end line"               "$A" capstone/tests/scenarios/SCN-02.scn "5   end" ""
+# The Session 13 brief's sketch, run as written (GNU grep): it passes on today's tree, where 23
 # requirements have no test, because traceability.md lists every ID. Expected GREEN = it cannot fail.
 SKETCH='for id in $(/usr/bin/grep -oE "(SYS|SW-[A-Z]+|)-[0-9]+" capstone/requirements.md | sort -u); do /usr/bin/grep -rqs "$id" capstone/tests capstone/traceability.md || { echo "UNTESTED: $id"; exit 1; }; done'
-case_ GREEN "brief's grep sketch, 27 requirements untested"         "$SKETCH" capstone/README.md "Capstone" "Capstone"
+case_ GREEN "brief's grep sketch, 23 requirements untested"         "$SKETCH" capstone/README.md "Capstone" "Capstone"
 
 if [ $missed -ne 0 ]; then echo "demo_gates: a gate did not behave as expected" >&2; exit 1; fi
 echo "demo_gates: every gate went red on its fault (the two expected GREENs are the plain build missing the memory error and the brief's grep sketch)"

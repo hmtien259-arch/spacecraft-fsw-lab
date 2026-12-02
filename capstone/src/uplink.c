@@ -1,4 +1,4 @@
-/* labs/03-tmtc/uplink.c - command validation, dispatch table, execution and
+/* capstone/src/uplink.c (moved from labs/03-tmtc/uplink.c in Session 14) - command validation, dispatch table, execution and
  * verification-report sequencing. */
 #include "uplink.h"
 

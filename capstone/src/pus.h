@@ -1,4 +1,4 @@
-/* labs/03-tmtc/pus.h
+/* capstone/src/pus.h (moved from labs/03-tmtc/pus.h in Session 14)
  *
  * A simplified PUS (ECSS-E-ST-70-41) TM secondary header, and the HK
  * payload serializer, for Session 7's Service 3 (Housekeeping) report.

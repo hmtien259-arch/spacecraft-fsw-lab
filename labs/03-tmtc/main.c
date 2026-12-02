@@ -16,9 +16,9 @@
 #define HK_UNIT_TEST
 #include "../01-foundation/hk_telemetry.c"
 
-#include "ccsds.h"
-#include "pus.h"
-#include "uplink.h"
+#include "../../capstone/src/ccsds.h"
+#include "../../capstone/src/pus.h"
+#include "../../capstone/src/uplink.h"
 
 #ifdef NDEBUG
 #error "the self checks are written with assert(): building them with NDEBUG would make every check pass vacuously"

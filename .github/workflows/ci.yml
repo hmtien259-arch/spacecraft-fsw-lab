@@ -22,8 +22,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Pinned FreeRTOS kernel tag (tools/scripts/fetch_freertos.sh), so an upstream change cannot
-  # turn this pipeline red without a change in this repository.
+  # Pinned FreeRTOS kernel tag, read by tools/scripts/fetch_freertos.sh (the capstone application
+  # links the kernel), so an upstream change cannot turn this pipeline red without a change here.
   FREERTOS_REF: V11.3.0
 
 jobs:
@@ -52,6 +52,8 @@ jobs:
         cc: [gcc, clang]
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the FreeRTOS kernel (pinned tag)
+        run: bash tools/scripts/fetch_freertos.sh
       - name: Build every lab with warnings as errors and run all self checks
         run: CC=${{ matrix.cc }} bash tools/run_tests.sh
 
@@ -61,8 +63,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the FreeRTOS kernel (pinned tag)
+        run: bash tools/scripts/fetch_freertos.sh
       - name: Self checks under sanitizers (any report aborts)
-        run: SAN=1 SKIP_RTOS=1 bash tools/run_tests.sh
+        run: SAN=1 bash tools/run_tests.sh
 
   static-analysis:
     name: Static analysis (clang-tidy)
@@ -101,6 +105,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the FreeRTOS kernel (pinned tag)
+        run: bash tools/scripts/fetch_freertos.sh
       - name: Overall lines >= 80 %, FDIR branches >= 90 % (not armed until capstone/src has code)
         run: bash tools/capstone_gates.sh coverage
       - name: Show the summary on the run page
@@ -114,6 +120,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the FreeRTOS kernel (pinned tag)
+        run: bash tools/scripts/fetch_freertos.sh
       - name: Install cppcheck
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cppcheck
       - name: cppcheck over capstone/, nominal and FSW_TEST configurations (any finding fails)
@@ -128,6 +136,8 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the FreeRTOS kernel (pinned tag)
+        run: bash tools/scripts/fetch_freertos.sh
       - name: No requirement pending (strict traceability)
         # A step with no `shell:` runs under `bash -e {0}`, WITHOUT pipefail: the pipe would return
         # tee's status and hide the checker's failure (found in PR #12 review).

@@ -23,7 +23,7 @@
 #define FDIR_H
 
 #include "../01-foundation/hk_state.h"
-#include "../04-obdh/obdh.h"
+#include "../../capstone/src/obdh.h"
 
 #include <stddef.h>
 #include <stdint.h>

@@ -17,7 +17,7 @@
  * reference - so each build is a regression of everything before it, and no
  * two mains ever compete for the symbol.
  */
-#include "obdh.h"
+#include "../../capstone/src/obdh.h"
 
 #ifdef NDEBUG
 #error "the self checks are written with assert(): building them with NDEBUG would make every check pass vacuously"

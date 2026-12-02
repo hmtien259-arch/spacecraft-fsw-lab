@@ -1,4 +1,4 @@
-/* labs/03-tmtc/verify.c - Service 1 verification reports and the Service 17
+/* capstone/src/verify.c (moved from labs/03-tmtc/verify.c in Session 14) - Service 1 verification reports and the Service 17
  * connection test report. */
 #include "verify.h"
 

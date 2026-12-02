@@ -1,0 +1,7 @@
+# SCN-02 - Command round trip (capstone/scenarios.md)
+# In contact; at cycle 3 uplink a connection test with acceptance and completion reports requested.
+# Pass: after cycle 3 the ground receives TM[1,1], TM[17,2], TM[1,7] in that order, the Service 1
+# reports quote the TC's packet ID and sequence control, and the command ran exactly once.
+0   contact     on
+3   uplink      TC 17 1 ack=0x9
+5   end

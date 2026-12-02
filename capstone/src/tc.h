@@ -1,4 +1,4 @@
-/* labs/03-tmtc/tc.h
+/* capstone/src/tc.h (moved from labs/03-tmtc/tc.h in Session 14)
  *
  * Telecommand (TC) packet parsing for Session 8: the CCSDS primary header
  * (same 6 octets as Session 7, packet type bit = 1) followed by a PUS TC

@@ -31,8 +31,10 @@ and reporter 1 s; the new tasks are slotted between them.
 
 **Priority column = the actual FreeRTOS value.** In FreeRTOS a larger number is a higher priority
 (`tskIDLE_PRIORITY` = 0 is the lowest). Lab 02's `configMAX_PRIORITIES` is 7, so the values are
-0 to 6, and the timer daemon task takes 6 (`configMAX_PRIORITIES - 1`). The application tasks use
-1 to 5, written as `tskIDLE_PRIORITY + n`, the same form lab 02 uses.
+0 to 6. The application tasks use 1 to 5, written as `tskIDLE_PRIORITY + n`, the same form lab 02
+uses. Priority 6 is reserved for host-only simulation and test tasks (`APP_PRIO_SIM`). (Corrected
+in Session 14: this paragraph first said the timer daemon takes 6, but `configUSE_TIMERS` is 0,
+so there is no timer task.)
 
 | Task | Release | FreeRTOS priority | Note |
 |---|---|---|---|
@@ -40,6 +42,7 @@ and reporter 1 s; the new tasks are slotted between them.
 | FDIR / monitor | **event-driven**: blocks on the sample queue, released by each sample | `tskIDLE_PRIORITY + 4` | runs monitors, watchdog check and the generated FDIR step |
 | command | aperiodic, blocks on the uplink queue | `tskIDLE_PRIORITY + 3` | placed by urgency (reason below) |
 | telemetry | periodic, 1 s HK cycle | `tskIDLE_PRIORITY + 2` | builds HK TM, drives `obdh_tick()` |
+| downlink | aperiodic, blocks on the downlink queue | `tskIDLE_PRIORITY + 2` | added in Session 14; shares +2 with telemetry (time-sliced), runs only when packets are queued, and producers block on a full queue so it can drain |
 | reporter | periodic, 1 s | `tskIDLE_PRIORITY + 1` (lowest application task) | lab 02, console / OBDH HK |
 
 **Sampler versus FDIR (equal rate, deliberate order).** Both run once per 200 ms, so rate-monotonic

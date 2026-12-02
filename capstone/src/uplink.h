@@ -1,4 +1,4 @@
-/* labs/03-tmtc/uplink.h
+/* capstone/src/uplink.h (moved from labs/03-tmtc/uplink.h in Session 14)
  *
  * The onboard command path for Session 8: validate -> acceptance report ->
  * dispatch by (service, subtype) -> execute -> completion report.

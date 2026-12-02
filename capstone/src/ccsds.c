@@ -1,4 +1,4 @@
-/* labs/03-tmtc/ccsds.c - CCSDS Space Packet primary header pack/parse. */
+/* capstone/src/ccsds.c (moved from labs/03-tmtc/ccsds.c in Session 14) - CCSDS Space Packet primary header pack/parse. */
 #include "ccsds.h"
 
 size_t ccsds_pack_primary(uint8_t *buf, const ccsds_pri_hdr *h) {

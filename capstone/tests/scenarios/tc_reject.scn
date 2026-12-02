@@ -1,0 +1,10 @@
+# Rejected commands (SW-TC-04) - an early start on SCN-06, which will add the FI_BAD_TC injection.
+# Not a frozen scenario: an integration test through the same application and harness.
+0   contact     on
+# TC[17,1] with sequence count 100 and its CRC inverted (valid CRC is BF6F)
+2   uplink_raw  1865C06400062911010000BF90
+# well-formed, but no handler for (99, 99)
+3   uplink      TC 99 99 ack=0x9
+# a valid command after the bad ones: the command path must still work
+4   uplink      TC 17 1 ack=0x9
+6   end

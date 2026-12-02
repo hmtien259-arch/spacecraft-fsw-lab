@@ -9,7 +9,7 @@
  * "never execute unvalidated input" sweep over every truncation and every
  * single-bit corruption of a valid command.
  */
-#include "uplink.h"
+#include "../../capstone/src/uplink.h"
 
 #ifdef NDEBUG
 #error "the self checks are written with assert(): building them with NDEBUG would make every check pass vacuously"

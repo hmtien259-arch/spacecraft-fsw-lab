@@ -1,4 +1,4 @@
-/* labs/03-tmtc/ccsds.h
+/* capstone/src/ccsds.h (moved from labs/03-tmtc/ccsds.h in Session 14)
  *
  * CCSDS Space Packet primary header: 6 octets, big endian, per Session 7
  * Section 3. Packed and parsed explicitly with shifts/masks rather than C

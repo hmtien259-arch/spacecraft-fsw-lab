@@ -1,29 +1,37 @@
 #!/usr/bin/env bash
 # tools/capstone_gates.sh - the capstone CI gates (Session 13 section 9), runnable locally.
 #
-#   bash tools/capstone_gates.sh test        # build with -Werror, fault-injection isolation, all tests
+#   bash tools/capstone_gates.sh test        # -Werror builds, fault-injection isolation, application, all tests
 #   bash tools/capstone_gates.sh coverage    # gcov: overall line >= 80 %, FDIR branch >= 90 %
 #   bash tools/capstone_gates.sh cppcheck    # static analysis, any finding fails
 #   bash tools/capstone_gates.sh report      # the report (outline at the baseline) is present and complete
 #   bash tools/capstone_gates.sh all         # all four
 #   CC=clang / SAN=1 select the compiler and sanitizers, as for tools/run_tests.sh, which runs `test`.
 #
-# Build conventions frozen with the gates (Session 14 builds to them):
+# Build conventions (frozen in Session 13, extended in Session 14 with the FreeRTOS link):
 #   capstone/src/*.c           product code. src/main.c holds the application's main() and is the
 #                              only file left out of test links. Every product file must compile
 #                              with -Werror both WITHOUT and WITH -DFSW_TEST (nominal and test build).
-#   capstone/tests/test_*.c    one test program each, built with -DFSW_TEST and linked with every
-#                              product object plus the support files (capstone/tests/*.c that are not
-#                              test_*.c: the injector, the scenario harness). It must exit 0 and print
-#                              a line containing "passed", so a program that silently ran nothing fails.
+#                              The product objects are archived (libcapstone.a), so a program links
+#                              only the modules it uses.
+#   capstone/tests/test_*.c    one test program each, built with -DFSW_TEST and linked with the
+#                              support files (capstone/tests/*.c that are not test_*.c: the scenario
+#                              harness, later the injector), the product archive and the FreeRTOS
+#                              kernel. It must exit 0 and print a line containing "passed", so a
+#                              program that silently ran nothing fails. Each run is bounded by
+#                              `timeout` as well as by its own harness deadline.
 #   capstone/tests/test_fault_inject.c   the SW-FI-01 isolation check, built its own way (below).
-# The FreeRTOS application link (src/main.c + the kernel) is added to `test` in Session 14 with
-# the application itself.
+#   capstone/src/main.c        the nominal application: built, linked and run as a smoke check, after
+#                              the tests (so a hang is reported by the harness's own timeout guard).
+# The FreeRTOS kernel (POSIX port) is the copy fetched by tools/scripts/fetch_freertos.sh (pinned
+# tag), or FREERTOS_KERNEL. It is third-party code: built without -Werror, its headers included as
+# system headers. SKIP_RTOS=1 skips everything that needs it, loudly.
 #
-# Gates armed before the code they measure exists: while capstone/src has no .c file, `coverage`
-# reports NOT ARMED and passes, so main stays green during the build sessions. That is printed on
-# every run, and the acceptance run (Session 13 section 7) uses REQUIRE_ARMED=1, which turns
-# NOT ARMED into a failure.
+# Coverage: the floors apply to capstone/src (minus main.c), measured by every program that tests
+# those modules: the capstone tests above, plus the lab 03 and 04 unit tests, which since Session 14
+# exercise the modules that moved here. The FDIR branch floor is armed once a capstone/src/*fdir*.c
+# exists (SCN-03 onwards); until then it reports NOT ARMED. The acceptance run (Session 13 section 7)
+# uses REQUIRE_ARMED=1, which turns any NOT ARMED into a failure.
 set -euo pipefail
 shopt -s nullglob
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -32,11 +40,22 @@ cd "$ROOT"
 CC="${CC:-gcc}"
 OUT="${OUT_DIR:-$ROOT/build/capstone}"
 STRICT="-Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -std=c11"
-INC="-Icapstone/src -Icapstone/tests"
+KERNEL="${FREERTOS_KERNEL:-labs/02-rtos/FreeRTOS/FreeRTOS-Kernel}"
+PORT="$KERNEL/portable/ThirdParty/GCC/Posix"
+INC="-Icapstone/src -Icapstone/tests -isystem $KERNEL/include -isystem $PORT"
 EXTRA=""
-[ "${SAN:-0}" = "1" ] && EXTRA="$EXTRA -g -fsanitize=address,undefined -fno-sanitize-recover=all"
+KFLAGS=""
+if [ "${SAN:-0}" = "1" ]; then
+    EXTRA="$EXTRA -g -fsanitize=address,undefined -fno-sanitize-recover=all"
+    KFLAGS="-g -fsanitize=address,undefined"
+fi
+LINK="-pthread"
+RUN_TIMEOUT="${RUN_TIMEOUT:-60}"
 MIN_LINES="${MIN_LINES_CAPSTONE:-80}"
 MIN_BRANCHES_FDIR="${MIN_BRANCHES_FDIR_CAPSTONE:-90}"
+# Lab unit tests of the modules that moved to capstone/src (same groups as tools/run_tests.sh).
+LAB_UNIT_TESTS=("labs/03-tmtc/main.c labs/03-tmtc/uplink_test.c"
+                "labs/03-tmtc/main.c labs/03-tmtc/uplink_test.c labs/04-obdh/obdh_test.c")
 
 fail() { echo "FAIL: capstone: $*" >&2; exit 1; }
 
@@ -44,13 +63,58 @@ product_srcs() { local f; for f in capstone/src/*.c; do [ "$(basename "$f")" = m
 support_srcs() { local f; for f in capstone/tests/*.c; do case "$(basename "$f")" in test_*) ;; *) echo "$f";; esac; done; }
 test_progs()   { local f; for f in capstone/tests/test_*.c; do [ "$(basename "$f")" = test_fault_inject.c ] || echo "$f"; done; }
 
-# compile_objs <dir> <extra flags>: every product and support file to <dir>/*.o
-compile_objs() {
-    local dir="$1" flags="$2" f; mkdir -p "$dir"
-    for f in $(product_srcs) $(support_srcs); do
+have_kernel() { [ -f "$KERNEL/tasks.c" ] && [ -f "$PORT/port.c" ]; }
+need_kernel() {
+    have_kernel && return 0
+    [ "${SKIP_RTOS:-0}" = "1" ] && return 1
+    fail "FreeRTOS kernel not found at $KERNEL: run tools/scripts/fetch_freertos.sh (or set SKIP_RTOS=1 to skip the RTOS programs)"
+}
+
+# build_kernel <dir> <flags>: the POSIX-port kernel into <dir>/libfreertos.a
+build_kernel() {
+    local dir="$1" flags="$2" f; mkdir -p "$dir/k"
+    for f in "$KERNEL"/list.c "$KERNEL"/queue.c "$KERNEL"/tasks.c "$KERNEL"/timers.c \
+             "$KERNEL/portable/MemMang/heap_3.c" "$PORT/port.c" "$PORT/utils/wait_for_event.c"; do
         # shellcheck disable=SC2086
-        $CC $STRICT $EXTRA $flags $INC -c "$f" -o "$dir/$(basename "${f%.c}").o" || fail "build $f ($flags)"
+        $CC -w -std=gnu11 $flags -Icapstone/src -I"$KERNEL/include" -I"$PORT" -c "$f" -o "$dir/k/$(basename "${f%.c}").o" \
+            || fail "build FreeRTOS kernel $f"
     done
+    rm -f "$dir/libfreertos.a"
+    ar rcs "$dir/libfreertos.a" "$dir"/k/*.o
+}
+
+# compile_objs <dir> <flags>: product files into <dir>/libcapstone.a, support files to <dir>/support/*.o
+compile_objs() {
+    local dir="$1" flags="$2" f; mkdir -p "$dir/p" "$dir/support"
+    for f in $(product_srcs); do
+        # shellcheck disable=SC2086
+        $CC $STRICT $EXTRA $flags $INC -c "$f" -o "$dir/p/$(basename "${f%.c}").o" || fail "build $f (${flags:-nominal})"
+    done
+    for f in $(support_srcs); do
+        # shellcheck disable=SC2086
+        $CC $STRICT $EXTRA $flags $INC -c "$f" -o "$dir/support/$(basename "${f%.c}").o" || fail "build $f"
+    done
+    rm -f "$dir/libcapstone.a"
+    if [ -n "$(product_srcs)" ]; then ar rcs "$dir/libcapstone.a" "$dir"/p/*.o; fi
+}
+
+# link_prog <out> <obj dir> <kernel dir> <flags> <sources...> [support objects are added unless NO_SUPPORT=1]
+link_prog() {
+    local out="$1" od="$2" kd="$3" flags="$4"; shift 4
+    local sup=()
+    [ "${NO_SUPPORT:-0}" = "1" ] || sup=("$od"/support/*.o)
+    # shellcheck disable=SC2086
+    $CC $STRICT $EXTRA $flags $INC "$@" "${sup[@]}" \
+        -Wl,--start-group "$od/libcapstone.a" "$kd/libfreertos.a" -Wl,--end-group $LINK -o "$out"
+}
+
+# run_prog <bin> <marker>: bounded run; must exit 0 and print <marker>
+run_prog() {
+    local bin="$1" marker="$2" rc=0
+    timeout "$RUN_TIMEOUT" "$bin" >"$bin.log" 2>&1 || rc=$?
+    if [ $rc -eq 124 ]; then tail -n 15 "$bin.log" >&2; fail "$bin hung: killed after ${RUN_TIMEOUT}s"; fi
+    if [ $rc -ne 0 ]; then tail -n 15 "$bin.log" >&2; fail "$bin returned $rc"; fi
+    grep -q -- "$marker" "$bin.log" || { tail -n 15 "$bin.log" >&2; fail "$bin printed no '$marker' line (did its checks run?)"; }
 }
 
 gate_test() {
@@ -74,26 +138,34 @@ gate_test() {
         || fail "the same unit with -DFSW_TEST did not compile (the negative check proves nothing)"
     echo "   ok: calling fault_inject() fails to compile without -DFSW_TEST, compiles with it"
 
-    echo "== capstone: product code, nominal and test builds"
+    if ! need_kernel; then
+        echo "   SKIPPED (SKIP_RTOS=1): the capstone application and scenario tests need the FreeRTOS kernel"
+        echo "capstone tests passed (isolation check only, RTOS programs SKIPPED, CC=$CC${SAN:+, sanitizers})"
+        return 0
+    fi
+
+    echo "== capstone: product code, nominal and test builds (-Werror)"
     local n; n="$(product_srcs | wc -l)"
+    build_kernel "$OUT/test/rtos" "$KFLAGS"
     compile_objs "$OUT/test/nominal" ""
     compile_objs "$OUT/test/fswtest" "-DFSW_TEST"
-    [ -f capstone/src/main.c ] && {
-        # shellcheck disable=SC2086
-        $CC $STRICT $EXTRA $INC -c capstone/src/main.c -o "$OUT/test/main.o" || fail "build capstone/src/main.c"; }
-    echo "   ok: $n product file(s) build with -Werror, with and without FSW_TEST"
+    echo "   ok: $n product file(s) build with and without FSW_TEST"
 
     echo "== capstone: test programs"
     local p bin ran=0
     for p in $(test_progs); do
         bin="$OUT/test/$(basename "${p%.c}")"
-        # shellcheck disable=SC2086
-        $CC $STRICT $EXTRA $INC -DFSW_TEST "$p" "$OUT"/test/fswtest/*.o -o "$bin" ${LDLIBS:-} || fail "build $p"
-        "$bin" >"$bin.log" 2>&1 || { tail -n 15 "$bin.log" >&2; fail "$p returned non-zero"; }
-        grep -q "passed" "$bin.log" || { tail -n 15 "$bin.log" >&2; fail "$p printed no 'passed' line (did its checks run?)"; }
-        echo "   ok: $p"; ran=$((ran + 1))
+        link_prog "$bin" "$OUT/test/fswtest" "$OUT/test/rtos" "-DFSW_TEST" "$p" || fail "build $p"
+        run_prog "$bin" "passed"
+        echo "   ok: $p: $(grep -m1 "passed" "$bin.log")"; ran=$((ran + 1))
     done
-    echo "capstone tests passed ($ran test program(s) + the isolation check, CC=$CC${SAN:+, sanitizers})"
+    echo "== capstone: nominal application"
+    NO_SUPPORT=1 link_prog "$OUT/test/capstone_app" "$OUT/test/nominal" "$OUT/test/rtos" "" capstone/src/main.c \
+        || fail "link the application"
+    run_prog "$OUT/test/capstone_app" "capstone: ground received"
+    echo "   ok: $(grep -m1 "ground received" "$OUT/test/capstone_app.log")"
+
+    echo "capstone tests passed ($ran test program(s) + the isolation check + the application, CC=$CC${SAN:+, sanitizers})"
 }
 
 gate_coverage() {
@@ -104,26 +176,41 @@ gate_coverage() {
         return 0
     fi
     [ "$CC" = gcc ] || fail "coverage needs gcc (gcov); CC=$CC"
-    EXTRA="$EXTRA -O0 --coverage" compile_objs "$cov/obj" "-DFSW_TEST"
-    local p bin
+    need_kernel || fail "coverage needs the FreeRTOS kernel (SKIP_RTOS=1 is not allowed here)"
+    build_kernel "$cov/rtos" ""
+    EXTRA="$EXTRA -O0 --coverage"
+    compile_objs "$cov/obj" "-DFSW_TEST"
+    local p bin i=0
     for p in $(test_progs); do
         bin="$cov/$(basename "${p%.c}")"
+        link_prog "$bin" "$cov/obj" "$cov/rtos" "-DFSW_TEST" "$p" || fail "coverage build $p"
+        run_prog "$bin" "passed"
+    done
+    for p in "${LAB_UNIT_TESTS[@]}"; do
+        bin="$cov/lab_unit_$i"; i=$((i + 1))
         # shellcheck disable=SC2086
-        $CC $STRICT -O0 --coverage $INC -DFSW_TEST "$p" "$cov"/obj/*.o -o "$bin" ${LDLIBS:-} || fail "coverage build $p"
-        "$bin" >"$bin.log" 2>&1 || fail "$p failed under coverage"
+        NO_SUPPORT=1 link_prog "$bin" "$cov/obj" "$cov/rtos" "" $p || fail "coverage build of lab unit tests: $p"
+        timeout "$RUN_TIMEOUT" "$bin" >"$bin.log" 2>&1 || { tail -n 15 "$bin.log" >&2; fail "lab unit tests failed under coverage: $p"; }
     done
     local f
     for f in $(product_srcs); do
         # run from the root so gcov can open the source (relative path in the .gcno); a file no
         # test linked has no .gcda and counts as fully missed below
-        if gcov -b -c -o "$cov/obj" "$f" >/dev/null 2>&1 && [ -f "$(basename "$f").gcov" ]; then
+        if gcov -b -c -o "$cov/obj/p" "$f" >/dev/null 2>&1 && [ -f "$(basename "$f").gcov" ]; then
             mv "$(basename "$f").gcov" "$cov/"
         fi
     done
-    python3 -I - "$cov" "$MIN_LINES" "$MIN_BRANCHES_FDIR" $(product_srcs) <<'PY'
+    # gcov also writes reports for the headers those files include (task.h, portable.h): keep them
+    # with the rest, out of the repository root
+    local extra=(./*.gcov)
+    if [ ${#extra[@]} -gt 0 ]; then mv "${extra[@]}" "$cov/"; fi
+    # shellcheck disable=SC2046
+    python3 -I - "$cov" "$MIN_LINES" "$MIN_BRANCHES_FDIR" "${REQUIRE_ARMED:-0}" $(product_srcs) <<'PY'
 import os, re, sys
-cov, min_l, min_b, srcs = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4:]
+cov, min_l, min_b = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
+require_armed, srcs = sys.argv[4] == "1", sys.argv[5:]
 tot = hit = 0; fb = ft = 0; rows = []
+fdir_srcs = [s for s in srcs if "fdir" in os.path.basename(s)]
 for s in srcs:
     g = os.path.join(cov, os.path.basename(s) + ".gcov")
     l_t = l_h = b_t = b_h = 0
@@ -138,18 +225,22 @@ for s in srcs:
     else:  # never linked into any test: every line counts as missed
         l_t = sum(1 for _ in open(s, encoding="utf-8")); l_h = 0
     tot += l_t; hit += l_h
-    if "fdir" in os.path.basename(s): fb += b_t; ft += b_h
-    rows.append("| `%s` | %d/%d | %d/%d |" % (s, l_h, l_t, b_h, b_t))
+    if s in fdir_srcs: fb += b_t; ft += b_h
+    rows.append("| `%s` | %d/%d (%.0f%%) | %d/%d |" % (s, l_h, l_t, 100.0 * l_h / l_t if l_t else 0.0, b_h, b_t))
 lp = 100.0 * hit / tot if tot else 0.0
 bp = 100.0 * ft / fb if fb else 0.0
+fdir_note = ("FDIR branches %.1f%% (floor %.0f%%)" % (bp, min_b)) if fdir_srcs else \
+            ("FDIR branch floor NOT ARMED: no capstone/src/*fdir*.c yet (floor %.0f%%)" % min_b)
 with open(os.path.join(cov, "summary.md"), "w", encoding="utf-8") as f:
     f.write("# Capstone coverage\n\n| File | Lines | Branches taken |\n|---|---|---|\n" + "\n".join(rows) + "\n")
-    f.write("\nOverall lines %.1f%% (floor %.0f%%); FDIR branches %.1f%% (floor %.0f%%)\n" % (lp, min_l, bp, min_b))
-print("\n".join(rows)); print("overall lines %.1f%%, FDIR branches %.1f%%" % (lp, bp))
+    f.write("\nOverall lines %.1f%% (floor %.0f%%); %s\n" % (lp, min_l, fdir_note))
+print("\n".join(rows))
+print("overall lines %.1f%% (floor %.0f%%); %s" % (lp, min_l, fdir_note))
 bad = []
 if lp < min_l: bad.append("overall line coverage %.1f%% < %.0f%%" % (lp, min_l))
-if fb == 0: bad.append("no FDIR branches measured (no capstone/src/*fdir*.c, or not linked into a test)")
-elif bp < min_b: bad.append("FDIR branch coverage %.1f%% < %.0f%%" % (bp, min_b))
+if fdir_srcs and fb == 0: bad.append("no FDIR branches measured (FDIR source not linked into any test)")
+elif fdir_srcs and bp < min_b: bad.append("FDIR branch coverage %.1f%% < %.0f%%" % (bp, min_b))
+if not fdir_srcs and require_armed: bad.append("FDIR branch floor not armed, but REQUIRE_ARMED=1 (acceptance run)")
 if bad:
     print("CAPSTONE COVERAGE GATE FAILED: " + "; ".join(bad), file=sys.stderr); sys.exit(1)
 PY
@@ -160,11 +251,13 @@ gate_cppcheck() {
     echo "== capstone: cppcheck $(cppcheck --version | grep -o '[0-9.]*$'), nominal and FSW_TEST configurations"
     # The tree is clean, so any finding is new: --error-exitcode makes every finding fail. A
     # justified exception is an inline `// cppcheck-suppress <id>` with the reason on the same line.
-    local cfg
+    # The kernel headers, when present, let cppcheck expand the FreeRTOS macros the application uses.
+    local cfg kinc=""
+    if have_kernel; then kinc="-I$KERNEL/include -I$PORT"; fi
     for cfg in "" "-DFSW_TEST"; do
         # shellcheck disable=SC2086
         cppcheck --enable=warning,style,performance,portability --std=c11 --inline-suppr \
-            --error-exitcode=1 --quiet $cfg -Icapstone/src -Icapstone/tests \
+            --error-exitcode=1 --quiet $cfg -Icapstone/src -Icapstone/tests $kinc \
             --suppress=missingIncludeSystem capstone/src capstone/tests \
             || fail "cppcheck findings (${cfg:-nominal})"
     done
