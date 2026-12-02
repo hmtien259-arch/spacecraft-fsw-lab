@@ -61,3 +61,6 @@ Session 13: capstone scope baseline frozen (`capstone/`, `docs/12-capstone-basel
 starts in Session 14 with SCN-02.
 Session 14: lab 03/04 modules moved into `capstone/src`, the FreeRTOS application and scenario
 harness built, SCN-02 passing end to end (`docs/13-capstone-integration.md`).
+Session 15: sampler, telemetry and reporter tasks, onboard time and store-and-forward wired in,
+SCN-01 (nominal orbit) passing alongside SCN-02; 11 of 28 capstone requirements verified
+(`docs/14-capstone-scn01.md`).

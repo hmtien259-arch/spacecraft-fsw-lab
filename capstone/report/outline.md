@@ -53,7 +53,10 @@ reported here too, with the fix, because they are the most useful evidence the c
 What is simulated (OBC and RTOS on the POSIX port, sensors, RF link, host clock, faults by
 injection), and so what is not shown: a flight RTOS, a hardware watchdog, a real link and ground
 station, radiation effects, worst-case timing on target (PIL/HIL), real attitude and power
-control. Each limit comes with the evidence that would close it. Review-only items: requirement
+control. Each limit comes with the evidence that would close it. Known simplifications in the
+software itself: the HK production time travels in the first payload field, not in a PUS-C TM
+secondary header time field (the lab header has none; widening it changes every TM packet), and
+onboard time is the scheduler tick, not a hardware counter. Review-only items: requirement
 completeness, safe-mode appropriateness, coding standard, event design.
 
 ## 8. Conclusion

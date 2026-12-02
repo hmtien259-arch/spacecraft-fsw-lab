@@ -41,9 +41,9 @@ so there is no timer task.)
 | sampler | periodic, 200 ms (`vTaskDelayUntil`) | `tskIDLE_PRIORITY + 5` (highest application task) | lab 02, kicks the watchdog |
 | FDIR / monitor | **event-driven**: blocks on the sample queue, released by each sample | `tskIDLE_PRIORITY + 4` | runs monitors, watchdog check and the generated FDIR step |
 | command | aperiodic, blocks on the uplink queue | `tskIDLE_PRIORITY + 3` | placed by urgency (reason below) |
-| telemetry | periodic, 1 s HK cycle | `tskIDLE_PRIORITY + 2` | builds HK TM, drives `obdh_tick()` |
+| telemetry | periodic, 1 s HK cycle | `tskIDLE_PRIORITY + 2` | builds HK TM stamped with `obt_now()`; the OBDH's store stamp is set from the same clock (Session 15: one clock, so `obdh_tick()` is left to the lab 04 unit tests) |
 | downlink | aperiodic, blocks on the downlink queue | `tskIDLE_PRIORITY + 2` | added in Session 14; shares +2 with telemetry (time-sliced), runs only when packets are queued, and producers block on a full queue so it can drain |
-| reporter | periodic, 1 s | `tskIDLE_PRIORITY + 1` (lowest application task) | lab 02, console / OBDH HK |
+| reporter | periodic, 5 s (5 HK cycles; 1 s until Session 15) | `tskIDLE_PRIORITY + 1` (lowest application task) | OBDH HK. Every 5 cycles because it shares the 16-slot HK store with HK: at 1 s, SCN-01's 10-cycle outage would need 20 slots (docs/14-capstone-scn01.md) |
 
 **Sampler versus FDIR (equal rate, deliberate order).** Both run once per 200 ms, so rate-monotonic
 assignment does not order them. The order comes from the data dependency:
