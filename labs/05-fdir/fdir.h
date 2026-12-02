@@ -1,7 +1,7 @@
 /* labs/05-fdir/fdir.h
  *
  * Session 10: Fault Detection, Isolation and Recovery over the Session 3-9
- * stack. Reuses spacecraft_state (labs/01-foundation/hk_state.h), the OBDH
+ * stack. Reuses spacecraft_state (capstone/src/hk_state.h), the OBDH
  * router for every event (labs/04-obdh), and the Session 8 dispatcher for the
  * ground's way out of safe mode (TC[130,1]).
  *
@@ -22,7 +22,7 @@
 #ifndef FDIR_H
 #define FDIR_H
 
-#include "../01-foundation/hk_state.h"
+#include "../../capstone/src/hk_state.h"
 #include "../../capstone/src/obdh.h"
 
 #include <stddef.h>
