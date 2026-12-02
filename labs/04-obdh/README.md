@@ -10,6 +10,10 @@ HK TM / Event TM / Telecommand -> obdh_ingest -> obdh_route(apid, type, in_conta
 
 ## Files
 
+> **Session 14:** the product modules of this lab now live in `capstone/src/` (moved, not copied,
+> so there is one source of truth). This directory keeps the lab's tests, which build against them.
+
+
 - `store.h` / `store.c` - bounded ring-buffer packet store (16 slots x 64 bytes), FIFO drain,
   overwrite-oldest on overflow, cumulative `dropped` counter, per-packet onboard-time stamp.
 - `obdh.h` / `obdh.c` - the router, two stores (housekeeping and a higher-priority event store),
@@ -24,7 +28,7 @@ Reuses `../03-tmtc` unchanged apart from making its `main()` weak so both direct
 ## Build and run
 
 ```
-gcc -Wall -Wextra -std=c11 labs/03-tmtc/*.c labs/04-obdh/*.c -o obdh && ./obdh
+gcc -Wall -Wextra -std=c11 capstone/src/{ccsds,pus,tc,verify,uplink,obdh,store}.c labs/03-tmtc/*.c labs/04-obdh/*.c -o obdh && ./obdh
 ```
 
 ## Behaviour summary

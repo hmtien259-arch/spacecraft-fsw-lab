@@ -1,4 +1,4 @@
-/* labs/04-obdh/store.h
+/* capstone/src/store.h (moved from labs/04-obdh/store.h in Session 14)
  *
  * Bounded packet store (ring buffer) for store-and-forward, Session 9 Step 2.
  *

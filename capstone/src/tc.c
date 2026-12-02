@@ -1,4 +1,4 @@
-/* labs/03-tmtc/tc.c - TC validation/parsing and the ground-side TC builder.
+/* capstone/src/tc.c (moved from labs/03-tmtc/tc.c in Session 14) - TC validation/parsing and the ground-side TC builder.
  * Explicit big-endian shifts/masks throughout, same discipline as ccsds.c. */
 #include "tc.h"
 

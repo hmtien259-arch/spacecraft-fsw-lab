@@ -1,4 +1,4 @@
-/* labs/03-tmtc/pus.c - PUS TM secondary header pack + HK payload
+/* capstone/src/pus.c (moved from labs/03-tmtc/pus.c in Session 14) - PUS TM secondary header pack + HK payload
  * serialize/deserialize, all explicit big endian (shifts/masks, no struct
  * bit fields or raw memcpy of a float, so the wire format does not depend
  * on the host's endianness or float representation quirks). */

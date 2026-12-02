@@ -1,4 +1,4 @@
-/* labs/04-obdh/obdh.h
+/* capstone/src/obdh.h (moved from labs/04-obdh/obdh.h in Session 14)
  *
  * Minimal OBDH core, Session 9: one router through which every packet
  * passes, a store-and-forward path for telemetry while out of ground
@@ -28,9 +28,9 @@
 #define OBDH_H
 
 #include "store.h"
-#include "../03-tmtc/ccsds.h"
-#include "../03-tmtc/pus.h"
-#include "../03-tmtc/uplink.h"
+#include "ccsds.h"
+#include "pus.h"
+#include "uplink.h"
 
 #include <stddef.h>
 #include <stdint.h>

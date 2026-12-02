@@ -1,4 +1,4 @@
-/* labs/03-tmtc/verify.h
+/* capstone/src/verify.h (moved from labs/03-tmtc/verify.h in Session 14)
  *
  * PUS Service 1 (request verification) and Service 17 (test) TM builders
  * for Session 8. Both reuse ccsds_pack_primary() / pus_pack_secondary()

@@ -1,4 +1,4 @@
-/* labs/04-obdh/store.c - ring-buffer packet store with overwrite-oldest. */
+/* capstone/src/store.c (moved from labs/04-obdh/store.c in Session 14) - ring-buffer packet store with overwrite-oldest. */
 #include "store.h"
 
 #include <string.h>

@@ -1,5 +1,9 @@
 # Lab 03 - TM/TC: CCSDS/PUS Telemetry (Session 7) and Telecommand Verification (Session 8)
 
+> **Session 14:** the product modules of this lab now live in `capstone/src/` (moved, not copied,
+> so there is one source of truth). This directory keeps the lab's tests, which build against them.
+
+
 ## Files
 
 - `ccsds.h` / `ccsds.c` - CCSDS Space Packet primary header (6 octets, big endian): pack and
@@ -29,7 +33,7 @@
 ## Build and run
 
 ```sh
-gcc -Wall -Wextra -std=c11 labs/03-tmtc/*.c -o tmtc
+gcc -Wall -Wextra -std=c11 capstone/src/ccsds.c capstone/src/pus.c capstone/src/tc.c capstone/src/verify.c capstone/src/uplink.c labs/03-tmtc/*.c -o tmtc
 ./tmtc
 ```
 

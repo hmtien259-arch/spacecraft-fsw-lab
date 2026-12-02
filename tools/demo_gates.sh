@@ -43,7 +43,7 @@ PY
 T="bash tools/run_tests.sh"
 case_ RED   "invert the SAFE mode condition (HK-REQ-003)"            "$T" labs/01-foundation/hk_telemetry.c "s->bus_voltage < BUS" "s->bus_voltage > BUS"
 case_ RED   "FDIR escalation off by one (FDIR-REQ-005)"              "$T" labs/05-fdir/fdir.c "c->attempts >= FDIR_MAX_ATTEMPTS" "c->attempts > FDIR_MAX_ATTEMPTS"
-case_ RED   "compiler warning (unused variable) under -Werror"       "$T" labs/04-obdh/store.c "#include" $'static int unused_demo;\n#include'
+case_ RED   "compiler warning (unused variable) under -Werror"       "$T" capstone/src/store.c "#include" $'static int unused_demo;\n#include'
 case_ RED   "generated C edited by hand"                             "$T" labs/06-mbd/fdir_step_gen.c "FDIR_MAX_ATTEMPTS" "(FDIR_MAX_ATTEMPTS + 1)"
 case_ RED   "model edited, generated files not regenerated"          "$T" labs/06-mbd/fdir_model.txt "T12, MONITORING, OK,              NOMINAL" "T12, MONITORING, OK,              SAFE   "
 case_ RED   "requirement added with no test"                         "$T" labs/03-tmtc/requirements.md "| TMTC-REQ-008 | No truncated" $'| TMTC-REQ-009 | untested one | |\n| TMTC-REQ-008 | No truncated'
@@ -51,11 +51,11 @@ case_ RED   "test renamed, requirement still names the old one"      "$T" labs/0
 case_ RED   "test defined but no longer called"                      "$T" labs/03-tmtc/uplink_test.c $'    check_unknown_command();\n' ""
 case_ RED   "FDIR checks silently not linked into the binary"        "$T" labs/04-obdh/obdh_test.c "        fdir_selfcheck();" "        (void) 0;"
 case_ RED   "FDIR coverage drops (a test no longer called)"          "bash tools/coverage.sh" labs/05-fdir/fdir_test.c $'    check_defensive_paths();\n' $'    (void) check_defensive_paths;\n'
-case_ RED   "static analysis finding (null dereference)"             "bash tools/static_analysis.sh" labs/03-tmtc/verify.c "#include" $'void null_demo(int *out) { int *p = 0; if (out) { *p = 1; } }\n#include'
+case_ RED   "static analysis finding (null dereference)"             "bash tools/static_analysis.sh" capstone/src/verify.c "#include" $'void null_demo(int *out) { int *p = 0; if (out) { *p = 1; } }\n#include'
 MEM='void ccsds_parse_primary(const uint8_t *buf, ccsds_pri_hdr *h) {'
 MEMX=$'void ccsds_parse_primary(const uint8_t *buf, ccsds_pri_hdr *h) {\n    volatile uint8_t sink_demo = ((volatile uint8_t *) h)[sizeof(*h)]; (void) sink_demo;'
-case_ GREEN "memory error that changes no result: plain build"       "$T" labs/03-tmtc/ccsds.c "$MEM" "$MEMX"
-case_ RED   "the same memory error: sanitizer build"                 "SAN=1 bash tools/run_tests.sh" labs/03-tmtc/ccsds.c "$MEM" "$MEMX"
+case_ GREEN "memory error that changes no result: plain build"       "$T" capstone/src/ccsds.c "$MEM" "$MEMX"
+case_ RED   "the same memory error: sanitizer build"                 "SAN=1 bash tools/run_tests.sh" capstone/src/ccsds.c "$MEM" "$MEMX"
 
 # Capstone gates (Session 13).
 C="bash tools/check_traceability.sh"

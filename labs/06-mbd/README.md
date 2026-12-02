@@ -27,7 +27,7 @@ requirements.md -> fdir_model.txt --generate.py--> fdir_step_gen.c/.h, traceabil
 $EDITOR labs/06-mbd/fdir_model.txt
 python3 labs/06-mbd/generate.py --write
 python3 labs/06-mbd/generate.py --check
-gcc -Wall -Wextra -std=c11 labs/03-tmtc/*.c labs/04-obdh/*.c labs/05-fdir/*.c labs/06-mbd/*.c -o mbd && ./mbd
+gcc -Wall -Wextra -std=c11 capstone/src/{ccsds,pus,tc,verify,uplink,obdh,store}.c labs/03-tmtc/*.c labs/04-obdh/*.c labs/05-fdir/*.c labs/06-mbd/*.c -o mbd && ./mbd
 ```
 
 Design notes, evidence, mutation checks, the MONITORING change and the MBD-suitability note are in

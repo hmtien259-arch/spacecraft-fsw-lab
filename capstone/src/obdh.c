@@ -1,4 +1,4 @@
-/* labs/04-obdh/obdh.c - router, store-and-forward and TM/TC integration. */
+/* capstone/src/obdh.c (moved from labs/04-obdh/obdh.c in Session 14) - router, store-and-forward and TM/TC integration. */
 #include "obdh.h"
 
 #include <string.h>
