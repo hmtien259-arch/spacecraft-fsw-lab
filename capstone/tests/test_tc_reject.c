@@ -12,10 +12,10 @@
 
 #include <stdio.h>
 
-static tm_view s_dl[SIM_CAPTURE_MAX];
+static tm_view s_dl[SIM_CAPTURE_MAX]; /* the command APID's packets only (Session 15: HK also flows) */
 static size_t  s_n;
 
-/* The packets the ground received in one cycle, copied to out[]; returns how many. */
+/* The command-APID packets the ground received in one cycle, copied to out[]; returns how many. */
 static size_t in_cycle(uint32_t cycle, const tm_view **out, size_t max) {
     size_t k = 0;
     for (size_t i = 0; i < s_n && k < max; ++i) {
@@ -67,11 +67,13 @@ static void test_reject_then_valid(const scenario *s) {
     CHECK(v[0]->service == PUS_SERVICE_VERIFICATION && v[0]->subtype == PUS_VER_ACCEPT_OK);
     CHECK(v[1]->service == PUS_SERVICE_TEST && v[1]->subtype == PUS_TEST_CONNECTION_TEST_REPORT);
     CHECK(v[2]->service == PUS_SERVICE_VERIFICATION && v[2]->subtype == PUS_VER_COMPLETE_OK);
-    CHECK(s_n == 5u); /* 1 + 1 + 3: nothing else reached the ground */
+    CHECK(s_n == 5u); /* 1 + 1 + 3: no other command report reached the ground */
 }
 
 static void reject_checks(const scenario *s) {
-    s_n = harness_downlink(s_dl, SIM_CAPTURE_MAX);
+    static tm_view all[SIM_CAPTURE_MAX];
+    const size_t n = harness_downlink(all, SIM_CAPTURE_MAX);
+    s_n = tm_select_apid(all, n, CCSDS_APID_CMD, s_dl, SIM_CAPTURE_MAX);
     test_reject_malformed(s);
     test_reject_unknown(s);
     test_reject_not_executed(s);
