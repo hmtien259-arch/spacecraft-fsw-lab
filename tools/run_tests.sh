@@ -48,8 +48,9 @@ HK=labs/01-foundation
 # the lab directories keep their tests, which now exercise the capstone modules.
 TMTC=(capstone/src/ccsds.c capstone/src/pus.c capstone/src/tc.c capstone/src/verify.c capstone/src/uplink.c labs/03-tmtc/*.c)
 OBDH=(capstone/src/obdh.c capstone/src/store.c labs/04-obdh/*.c)
-FDIR=(labs/05-fdir/*.c)
-MBD=(labs/06-mbd/*.c)
+# FDIR monitors and the generated step are capstone flight code since Session 16.
+FDIR=(capstone/src/fdir_monitor.c labs/05-fdir/*.c)
+MBD=(capstone/src/fdir_step_gen.c labs/06-mbd/*.c)
 
 # Checks that are not compiled code (generated files and traceability must be current).
 echo "== model-to-code consistency"

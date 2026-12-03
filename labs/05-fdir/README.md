@@ -25,7 +25,7 @@ Also touched for this lab: `labs/01-foundation/hk_state.h` (`capstone/src/hk_sta
 ## Build and run
 
 ```
-gcc -Wall -Wextra -std=c11 capstone/src/{ccsds,pus,tc,verify,uplink,obdh,store}.c labs/03-tmtc/*.c labs/04-obdh/*.c labs/05-fdir/*.c -o fdir && ./fdir
+gcc -Wall -Wextra -std=c11 capstone/src/{ccsds,pus,tc,verify,uplink,obdh,store,fdir_monitor}.c labs/03-tmtc/*.c labs/04-obdh/*.c labs/05-fdir/*.c -o fdir && ./fdir
 ```
 
 ## Policy at a glance

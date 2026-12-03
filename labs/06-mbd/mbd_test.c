@@ -24,7 +24,7 @@
  * No main(): labs/04-obdh/obdh_test.c runs the earlier labs' checks and then calls
  * mbd_selfcheck().
  */
-#include "fdir_step_gen.h"
+#include "../../capstone/src/fdir_step_gen.h"
 #include "../05-fdir/fdir.h"
 
 #ifdef NDEBUG

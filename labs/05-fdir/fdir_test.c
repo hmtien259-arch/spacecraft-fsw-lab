@@ -697,6 +697,12 @@ static void check_defensive_paths(void) {
     /* NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): invalid value on purpose */
     assert(fdir_event_subtype((fdir_sev_t) 99) == 1u);
 
+    /* The fault streak saturates at 255 instead of wrapping to 0: a wrap would restart the filter
+     * and this FAULT would be held back; saturated, it is confirmed. */
+    f.fault_streak = 255u;
+    (void) fdir_step(&f, HEALTH_FAULT, FDIR_SRC_POWER);
+    assert(f.state == FDIR_RECOVERING && f.n_faults == 2u);
+
     /* A corrupted state value is not acted on and not changed by one cycle. */
     /* NOLINTBEGIN(clang-analyzer-optin.core.EnumCastOutOfRange): invalid value on purpose */
     f.state = (fdir_state_t) 77;
