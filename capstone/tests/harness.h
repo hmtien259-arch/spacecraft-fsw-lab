@@ -9,9 +9,10 @@
  * application's housekeeping cycles share tick 0 and one period: the HK packet produced in cycle k
  * carries a production time in [k, k+1) cycles.
  *
- * Script commands supported so far: `contact on|off`, `uplink TC <service> <subtype> [ack=0xN]`,
- * `uplink_raw <hex>`, `end`. `inject` and `clear` are refused with an error until the injector
- * (capstone/tests/fault_inject.c) exists, so a fault scenario cannot run without its fault.
+ * Script commands: `contact on|off`, `uplink TC <service> <subtype> [ack=0xN]`, `uplink_raw <hex>`,
+ * `inject <FI_NAME> <param>`, `clear <FI_NAME>` (Session 16: fault_inject() / fault_clear() from the
+ * ground station task at that cycle, test builds only), `end`. An unknown fault name is a load
+ * error, so a fault scenario cannot run without its fault.
  */
 #ifndef HARNESS_H
 #define HARNESS_H

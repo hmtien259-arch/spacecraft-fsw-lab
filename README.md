@@ -64,3 +64,7 @@ harness built, SCN-02 passing end to end (`docs/13-capstone-integration.md`).
 Session 15: sampler, telemetry and reporter tasks, onboard time and store-and-forward wired in,
 SCN-01 (nominal orbit) passing alongside SCN-02; 11 of 28 capstone requirements verified
 (`docs/14-capstone-scn01.md`).
+Session 16: fault injector, FDIR task (monitors, watchdog, generated step, recovery ladder, SAFE),
+Service 5 events with the event-first drain, and TC[130,1] exit from SAFE; SCN-03 (fault to safe
+mode) and SCN-04 (watchdog) passing; 19 of 28 capstone requirements verified
+(`docs/15-capstone-scn03.md`).

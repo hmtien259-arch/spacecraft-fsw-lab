@@ -16,13 +16,21 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef enum { SIM_EV_UPLINK, SIM_EV_CONTACT } sim_event_kind;
+typedef enum { SIM_EV_UPLINK, SIM_EV_CONTACT, SIM_EV_CALL } sim_event_kind;
+
+/* SIM_EV_CALL: a test action run by the ground station task at the event's cycle (the harness uses
+ * it for `inject` / `clear`). The link itself knows nothing about fault injection, so this file
+ * stays the same in nominal and test builds. */
+typedef void (*sim_call_fn)(int a, int b);
 
 typedef struct {
     uint32_t       cycle;  /* when: events of one cycle run in plan order */
     sim_event_kind kind;
     int            contact;               /* SIM_EV_CONTACT: 1 on, 0 off */
     packet_buf     frame;                 /* SIM_EV_UPLINK: the bytes to uplink */
+    sim_call_fn    call;                  /* SIM_EV_CALL: call(arg_a, arg_b) */
+    int            arg_a;
+    int            arg_b;
 } sim_event;
 
 typedef struct {
@@ -32,7 +40,7 @@ typedef struct {
     uint32_t         cycle_ms;   /* length of one cycle */
 } sim_plan;
 
-#define SIM_CAPTURE_MAX 64u
+#define SIM_CAPTURE_MAX 128u
 
 typedef struct {
     packet_buf pkt;

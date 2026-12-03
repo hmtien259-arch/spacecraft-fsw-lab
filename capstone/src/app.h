@@ -16,6 +16,14 @@
  *                                                  stamped with obt_now())           (drained on contact)
  *   vReporterTask --obdh_build_hk() + obdh_ingest()--> OBDH housekeeping (store levels, drop counts)
  *
+ * Session 16 adds fault management (SCN-03, fault to safe mode):
+ *
+ *   vSamplerTask --xFdirQueue (first sample of each cycle)--> vFdirTask (+4): watchdog check +
+ *   monitors -> generated FDIR step (fdir_exec.c) -> Service 5 events --obdh_ingest()--> downlink, or
+ *   the event store out of contact (drained before HK). Mode SAFE/NOMINAL is FDIR's; the telemetry
+ *   task reads it under the OBDH mutex. TC[130,1] (command path) -> fdir_exec_exit_safe().
+ *   Heartbeats: sampler, telemetry and reporter kick the watchdog every cycle.
+ *
  * The command task does not parse or dispatch anything itself: obdh_ingest() and
  * uplink_handle_tc() (moved from labs 03 and 04) already do, and have unit tests. Re-implementing
  * them here, as the session sketch does, would create a second copy of the command path. For the
@@ -56,19 +64,30 @@ typedef struct {
 #define APP_DOWNLINK_SEND_WAIT_MS  100u
 
 /* Priorities: the actual FreeRTOS values, larger = higher (docs/12-capstone-baseline.md task
- * table). Periodic tasks are rate monotonic (SW-RT-01): sampler (cycle / 5) > telemetry (cycle) >
- * reporter (5 cycles). +4 is kept free for the FDIR task (Session 16). */
+ * table). Periodic tasks are rate monotonic (SW-RT-01): sampler (cycle / 5) > telemetry and
+ * reporter (cycle). FDIR is released by the sampler, once per cycle, and ranks above everything
+ * but the sampler, so no telecommand or HK build can delay fault handling. */
 #define APP_PRIO_SAMPLER   ( tskIDLE_PRIORITY + 5 )
+#define APP_PRIO_FDIR      ( tskIDLE_PRIORITY + 4 )
 #define APP_PRIO_COMMAND   ( tskIDLE_PRIORITY + 3 )
 #define APP_PRIO_TELEMETRY ( tskIDLE_PRIORITY + 2 )
 #define APP_PRIO_DOWNLINK  ( tskIDLE_PRIORITY + 2 )
 #define APP_PRIO_REPORTER  ( tskIDLE_PRIORITY + 1 )
 #define APP_PRIO_SIM       ( tskIDLE_PRIORITY + 6 ) /* host-only simulation / test tasks */
 
+/* The common time origin of every periodic task (and of the simulated ground station): tick 0,
+ * when the scheduler starts. Each task anchors vTaskDelayUntil() to it, NOT to the tick at which
+ * it first happened to run. On the POSIX port start-up can take more than one tick, and a task
+ * anchored to "now" then ran one tick out of phase for the whole run: the sampler and FDIR fell
+ * one tick behind the ground station, and a telecommand at a cycle boundary could execute before
+ * that cycle's FDIR step. Found by SCN-03 in Session 16 (docs/15-capstone-scn03.md, seam 3). */
+#define APP_EPOCH ( ( TickType_t ) 0 )
+
 /* Rates, relative to the housekeeping cycle (app_config.cycle_ms; 1 s in flight). */
 #define APP_SAMPLES_PER_CYCLE     5u /* sampler: 200 ms at a 1 s cycle, as in lab 02 */
 /* OBDH housekeeping every 5 cycles, not every cycle: both HK APIDs share the 16-slot HK store, and
- * at one OBDH HK per cycle a 10-cycle outage (SCN-01) would need 20 slots and overwrite data. */
+ * at one OBDH HK per cycle a 10-cycle outage (SCN-01) would need 20 slots and overwrite data. The
+ * reporter task itself runs every cycle (its watchdog heartbeat, Session 16). */
 #define APP_OBDH_HK_EVERY_CYCLES  5u
 #define APP_STACK_WORDS    ( configMINIMAL_STACK_SIZE * 2 )
 
@@ -97,6 +116,15 @@ typedef struct {
     uint32_t hk_produced;       /* HK TM packets built by the telemetry task       */
     uint32_t hk_no_sample;      /* HK cycles with no sample yet (none expected)    */
     uint32_t obdh_hk_produced;  /* OBDH HK packets built by the reporter           */
+    uint8_t  fdir_state;        /* fdir_gen_state_t                                */
+    uint32_t fdir_cycles;       /* FDIR steps run                                  */
+    uint32_t fdir_events;       /* Service 5 events emitted                        */
+    uint32_t fdir_event_lost;   /* events refused or not built (stays 0)           */
+    uint32_t fdir_faults;       /* episodes confirmed                              */
+    uint32_t fdir_safe_entries;
+    uint32_t fdir_filtered;     /* FAULT readings held back by the persistence filter */
+    uint32_t fdir_recoveries;   /* local recovery actions run                      */
+    uint32_t ev_store_dropped;  /* event store losses, cumulative                  */
     uint32_t hk_store_count;    /* HK store fill level now                         */
     uint32_t hk_store_dropped;  /* HK store losses, cumulative (SW-OB-04)          */
     uint32_t obdh_stored;
@@ -109,8 +137,8 @@ typedef struct {
  * vTaskStartScheduler(). Returns pdPASS, or pdFAIL if the configuration is invalid (cycle_ms not
  * a positive multiple of APP_SAMPLES_PER_CYCLE ticks) or any kernel object could not be created.
  *
- * All periodic tasks start at tick 0 with periods that divide the cycle, so their releases are
- * phase aligned: at a cycle boundary the sampler runs before the telemetry task (higher priority),
+ * All periodic tasks are anchored to APP_EPOCH with periods that divide the cycle, so their
+ * releases are phase aligned: at a cycle boundary the sampler runs before the telemetry task (higher priority),
  * and the HK packet of cycle k is always built from a sample taken in cycle k. */
 BaseType_t app_create(const app_config *cfg);
 

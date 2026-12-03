@@ -1,0 +1,13 @@
+# SCN-03 - Fault to safe mode and ground recovery (capstone/scenarios.md)
+# Out of contact from cycle 0. At cycle 5 the bus voltage is forced to 5.5 V (below V_FAULT = 6.0 V)
+# and stays there until cycle 20. Contact at cycle 15; the ground commands exit from SAFE at 16.
+# Pass: confirmed on the 2nd faulty cycle (6); retry, reset, switch at 7, 8, 9; SAFE at 10 (HK
+# mode SAFE, EVT_SAFE_ENTER); on contact the stored events drain before the stored HK; TC[130,1]
+# is accepted and executed (EVT_SAFE_EXIT); the fault, still present, is detected again (18) and,
+# once cleared at 20, the stack returns to NOMINAL with EVT_RECOVERED.
+0   contact     off
+5   inject      FI_LOW_VOLTAGE 5500
+15  contact     on
+16  uplink      TC 130 1 ack=0x9
+20  clear       FI_LOW_VOLTAGE
+26  end

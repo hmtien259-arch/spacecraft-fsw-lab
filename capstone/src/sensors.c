@@ -1,6 +1,8 @@
 /* capstone/src/sensors.c - deterministic nominal sensor profile (see sensors.h). */
 #include "sensors.h"
 
+#include "fault_inject.h"
+
 #define SENSORS_PROFILE_LEN 10u
 
 void sensors_profile(uint32_t n, spacecraft_state *s) {
@@ -19,4 +21,12 @@ void sensors_read(spacecraft_state *s) {
     static uint32_t n; /* single caller: the sampler task */
     sensors_profile(n, s);
     n++;
+    /* Fault entry point (SW-FI-01 pattern): a forced bus voltage flows through the normal sample
+     * path, so the monitors see an injected fault exactly as they would see a real one. In a
+     * nominal build FI_ACTIVE is the constant 0 and this block is removed by the compiler. */
+    // cppcheck-suppress variableScope ; nominal build: FI_ACTIVE() is the constant 0, the frozen hook pattern (fault_inject.h)
+    int fi_mv = 0;
+    if (FI_ACTIVE(FI_LOW_VOLTAGE, &fi_mv)) {
+        s->bus_voltage = (float) fi_mv / 1000.0f;
+    }
 }

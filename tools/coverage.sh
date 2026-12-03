@@ -7,7 +7,7 @@
 # Two components, each measured by the tests that belong to it:
 #   labs/05-fdir/fdir.c            by the Session 10 build (its own tests only, not the later
 #                                   back-to-back comparison that also drives it)
-#   labs/06-mbd/fdir_step_gen.c    by the Session 11 build (requirement tests + back-to-back)
+#   capstone/src/fdir_step_gen.c   by the Session 11 build (requirement tests + back-to-back)
 # Output: a summary table, the uncovered lines and untaken branches, and build/coverage/summary.md.
 # Gates: line coverage and "branches taken at least once" must not fall below the minimums. The
 # minimums sit just under today's numbers, so they catch a regression, but they are not a target:
@@ -81,6 +81,7 @@ PY
 
 status=0
 report "Hand-written FDIR (Session 10 tests)" labs/05-fdir/fdir.c 05-fdir-fdir "${MIN_LINES_FDIR:-99}" "${MIN_BRANCHES_FDIR:-95}" || status=1
-report "Generated FDIR step (Session 11 tests)" labs/06-mbd/fdir_step_gen.c 06-mbd-fdir_step_gen "${MIN_LINES_GEN:-99}" "${MIN_BRANCHES_GEN:-90}" || status=1
+report "FDIR monitors and watchdog (Session 10 tests)" capstone/src/fdir_monitor.c 05-fdir-fdir_monitor "${MIN_LINES_FDIR:-99}" "${MIN_BRANCHES_FDIR:-95}" || status=1
+report "Generated FDIR step (Session 11 tests)" capstone/src/fdir_step_gen.c 06-mbd-fdir_step_gen "${MIN_LINES_GEN:-99}" "${MIN_BRANCHES_GEN:-90}" || status=1
 echo "wrote build/coverage/summary.md"
 exit $status

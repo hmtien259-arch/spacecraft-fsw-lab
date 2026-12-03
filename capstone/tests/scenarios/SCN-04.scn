@@ -1,0 +1,11 @@
+# SCN-04 - Watchdog detects a stalled task (capstone/scenarios.md)
+# In contact. At cycle 5 the sampler's heartbeat is suppressed (FI_TASK_STALL 0 = TASK_SAMPLER),
+# as if the task had hung; it resumes at cycle 12.
+# Pass: the first watchdog check that covers a whole stalled interval (cycle 6) reports a FAULT
+# naming the sampler; after the persistence filter FDIR raises EVT_FAULT with the watchdog source
+# (cycle 7), takes the three recovery actions (8, 9, 10) and, the stall persisting, enters SAFE
+# (11). SAFE is reached before the heartbeat resumes, so it stays in SAFE until commanded.
+0   contact     on
+5   inject      FI_TASK_STALL 0
+12  clear       FI_TASK_STALL
+20  end
