@@ -28,9 +28,9 @@
 # system headers. SKIP_RTOS=1 skips everything that needs it, loudly.
 #
 # Coverage: the floors apply to capstone/src (minus main.c), measured by every program that tests
-# those modules: the capstone tests above, plus the lab 03 and 04 unit tests, which since Session 14
-# exercise the modules that moved here. The FDIR branch floor is armed once a capstone/src/*fdir*.c
-# exists (SCN-03 onwards); until then it reports NOT ARMED. The acceptance run (Session 13 section 7)
+# those modules: the capstone tests above, plus the lab 03-06 unit tests, which since Sessions 14
+# and 16 exercise the modules that moved here. The FDIR branch floor applies to capstone/src/*fdir*.c
+# (armed in Session 16: fdir_monitor.c, fdir_step_gen.c, fdir_exec.c). The acceptance run (Session 13 section 7)
 # uses REQUIRE_ARMED=1, which turns any NOT ARMED into a failure.
 set -euo pipefail
 shopt -s nullglob
@@ -54,8 +54,11 @@ RUN_TIMEOUT="${RUN_TIMEOUT:-60}"
 MIN_LINES="${MIN_LINES_CAPSTONE:-80}"
 MIN_BRANCHES_FDIR="${MIN_BRANCHES_FDIR_CAPSTONE:-90}"
 # Lab unit tests of the modules that moved to capstone/src (same groups as tools/run_tests.sh).
+# Since Session 16 the lab 05 and 06 tests also test capstone code (fdir_monitor.c, fdir_step_gen.c);
+# labs/05-fdir/fdir.c, the hand-written reference they compare against, is linked as a test source.
 LAB_UNIT_TESTS=("labs/03-tmtc/main.c labs/03-tmtc/uplink_test.c"
-                "labs/03-tmtc/main.c labs/03-tmtc/uplink_test.c labs/04-obdh/obdh_test.c")
+                "labs/03-tmtc/main.c labs/03-tmtc/uplink_test.c labs/04-obdh/obdh_test.c"
+                "labs/03-tmtc/main.c labs/03-tmtc/uplink_test.c labs/04-obdh/obdh_test.c labs/05-fdir/fdir.c labs/05-fdir/fdir_test.c labs/06-mbd/mbd_test.c")
 
 fail() { echo "FAIL: capstone: $*" >&2; exit 1; }
 
@@ -164,6 +167,20 @@ gate_test() {
         || fail "link the application"
     run_prog "$OUT/test/capstone_app" "capstone: ground received"
     echo "   ok: $(grep -m1 "ground received" "$OUT/test/capstone_app.log")"
+    # SW-FI-01 on the binary (Session 16): the nominal application and the nominal product archive
+    # contain no injector symbol at all, while the test archive does reference it (so the check
+    # can tell the two apart and is not passing because nm saw nothing).
+    command -v nm >/dev/null || fail "nm not found (binutils)"
+    # (nm's output is captured first: `nm | grep -q` under pipefail fails when grep exits early.)
+    local fi_re='\b(fault_inject|fault_clear|fault_clear_all|fault_active)\b' nom tst
+    nom="$(nm "$OUT/test/capstone_app" "$OUT/test/nominal/libcapstone.a" 2>/dev/null)" || fail "nm on the nominal build"
+    tst="$(nm "$OUT/test/fswtest/libcapstone.a" 2>/dev/null)" || fail "nm on the FSW_TEST archive"
+    if grep -qE "$fi_re" <<<"$nom"; then
+        fail "the nominal build contains fault injection symbols: $(grep -E "$fi_re" <<<"$nom" | head -3 | tr '\n' ' ')"
+    fi
+    grep -qE "U fault_active" <<<"$tst" \
+        || fail "the FSW_TEST archive does not reference fault_active: the hooks are missing, so the nominal check proves nothing"
+    echo "   ok: nominal binary and archive have no fault_* symbol; the FSW_TEST archive references fault_active"
 
     echo "capstone tests passed ($ran test program(s) + the isolation check + the application, CC=$CC${SAN:+, sanitizers})"
 }
