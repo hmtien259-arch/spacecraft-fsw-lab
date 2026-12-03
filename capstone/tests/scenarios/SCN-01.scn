@@ -1,0 +1,10 @@
+# SCN-01 - Nominal orbit (capstone/scenarios.md)
+# In contact for cycles 0-4, contact lost at cycle 5, regained at cycle 15, end at cycle 20.
+# No telecommand is uplinked: the stack runs on its own (SYS-01).
+# Pass: one HK packet per cycle (21, sequence counts 0..20); the 10 produced in cycles 5-14 are
+# stored, not downlinked, and drain in FIFO order at cycle 15 before that cycle's real-time HK;
+# production time stamps strictly increase; no event, no HK store loss.
+0   contact     on
+5   contact     off
+15  contact     on
+20  end

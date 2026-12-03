@@ -5,6 +5,10 @@
  * received. The run is bounded: it ends when the script's `end` cycle is reached, or fails loudly
  * on a timeout, so a hang can never pass as success.
  *
+ * The application runs with cycle_ms = HARNESS_CYCLE_MS, so the ground station's cycles and the
+ * application's housekeeping cycles share tick 0 and one period: the HK packet produced in cycle k
+ * carries a production time in [k, k+1) cycles.
+ *
  * Script commands supported so far: `contact on|off`, `uplink TC <service> <subtype> [ack=0xN]`,
  * `uplink_raw <hex>`, `end`. `inject` and `clear` are refused with an error until the injector
  * (capstone/tests/fault_inject.c) exists, so a fault scenario cannot run without its fault.
@@ -51,9 +55,19 @@ typedef struct {
  * the next call. */
 size_t harness_downlink(tm_view *out, size_t max);
 
+/* Copies the TM views of one APID from in[0..n) to out (at most max), keeping downlink order;
+ * returns how many. Since Session 15 housekeeping flows in every scenario, so a check about one
+ * data flow (the command reports, the HK stream) selects that flow's APID first. */
+size_t tm_select_apid(const tm_view *in, size_t n, uint16_t apid, tm_view *out, size_t max);
+
 /* Records one check result; prints the expression and location when it fails. */
 void harness_check(int ok, const char *expr, const char *file, int line);
 #define CHECK(cond) harness_check((cond) != 0, #cond, __FILE__, __LINE__)
+
+/* Prints "<label> PASS (n checks passed)" or "<label> FAIL (...)" for the checks recorded so far;
+ * returns 0 on pass, 1 if any failed or none ran. Used directly by unit-level test programs that
+ * run no scenario. */
+int harness_summary(const char *label);
 
 /* Loads the script, starts the application and the simulated ground station, runs the scheduler
  * until the script has ended (plus two settling cycles), then calls checks(s) from a task, while

@@ -155,6 +155,14 @@ size_t harness_downlink(tm_view *out, size_t max) {
     return k;
 }
 
+size_t tm_select_apid(const tm_view *in, size_t n, uint16_t apid, tm_view *out, size_t max) {
+    size_t k = 0;
+    for (size_t i = 0; i < n && k < max; ++i) {
+        if (in[i].apid == apid && in[i].type == 0u) { out[k++] = in[i]; }
+    }
+    return k;
+}
+
 /* ---- Checks and the bounded run ------------------------------------------------------------------ */
 
 static unsigned s_checks, s_failures;
@@ -165,6 +173,17 @@ void harness_check(int ok, const char *expr, const char *file, int line) {
         s_failures++;
         printf("CHECK FAILED %s:%d: %s\n", file, line, expr);
     }
+}
+
+int harness_summary(const char *label) {
+    const int ok = s_failures == 0u && s_checks > 0u;
+    if (ok) {
+        printf("%s PASS (%u checks passed)\n", label, s_checks);
+    } else {
+        printf("%s FAIL (%u of %u checks failed)\n", label, s_failures, s_checks);
+    }
+    fflush(stdout);
+    return ok ? 0 : 1;
 }
 
 static scenario          s_scn;
@@ -186,12 +205,7 @@ static void vTestControl(void *pv) {
         s_fn(&s_scn);
         harness_check(sim_capture_lost() == 0u, "sim_capture_lost() == 0", __FILE__, __LINE__);
     }
-    if (s_failures == 0u) {
-        printf("%s PASS (%u checks passed)\n", s_label, s_checks);
-    } else {
-        printf("%s FAIL (%u of %u checks failed)\n", s_label, s_failures, s_checks);
-    }
-    fflush(stdout);
+    (void) harness_summary(s_label);
     vTaskEndScheduler();
     vTaskDelete(NULL);
 }
@@ -204,7 +218,8 @@ int harness_run(const char *label, const char *path, harness_checks_fn checks) {
         printf("%s FAIL: %s\n", label, err);
         return 1;
     }
-    const app_config cfg = { .radio_tx = sim_radio_tx, .radio_user = NULL, .in_contact = 0 };
+    const app_config cfg = { .radio_tx = sim_radio_tx, .radio_user = NULL, .in_contact = 0,
+                             .cycle_ms = HARNESS_CYCLE_MS };
     if (sim_link_init() != pdPASS || app_create(&cfg) != pdPASS || sim_start(&s_scn.plan) != pdPASS ||
         xTaskCreate(vTestControl, "testctl", APP_STACK_WORDS, NULL, APP_PRIO_SIM, NULL) != pdPASS) {
         printf("%s FAIL: start-up\n", label);

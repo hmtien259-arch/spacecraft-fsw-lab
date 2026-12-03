@@ -1,4 +1,8 @@
-/* labs/01-foundation/hk_state.h
+/* capstone/src/hk_state.h (moved from labs/01-foundation/hk_state.h in Session 15)
+ *
+ * Moved so the capstone sensor model (sensors.c) and, from Session 16, the FDIR monitors share one
+ * definition of spacecraft_state with the labs. The three prototypes at the end are still lab 01's
+ * Session 3 functions (labs/01-foundation/hk_telemetry.c); the capstone does not link them.
  *
  * The spacecraft state record, HK constants and the Session 3 function
  * prototypes, split out of hk_telemetry.c (Session 10) so other translation

@@ -76,10 +76,19 @@ case_ RED   "SCN-02: Service 1 report quotes the wrong command"      "$A" capsto
 case_ RED   "SCN-02 checks silently not run"                         "$A" capstone/tests/test_scn02.c 'return harness_run("SCN-02", script, scn02_checks);' "(void) script; (void) scn02_checks; return 0;"
 case_ RED   "harness: ground station hangs (timeout guard)"          "$A" capstone/src/sim_link.c $'    s_done = 1;\n    vTaskDelete(NULL);' "    for (;;) { vTaskDelay(pdMS_TO_TICKS(1000)); }"
 case_ RED   "harness: scenario script has no end line"               "$A" capstone/tests/scenarios/SCN-02.scn "5   end" ""
-# The Session 13 brief's sketch, run as written (GNU grep): it passes on today's tree, where 23
+# SCN-01, nominal orbit (Session 15): faults the unit tests (test_hk_tm.c) do not see, because
+# they live in the integration: the drain on contact, the store's FIFO order inside a real pass,
+# and where the application takes the time stamp from.
+LIFO=$'{ const unsigned h = (s->head + STORE_CAP - 1u) % STORE_CAP; memcpy(out, s->slot[h], s->len[h]); *n = s->len[h]; if (stamp != NULL) { *stamp = s->stamp[h]; } s->head = h; s->count--; return 1; }\n    memcpy(out, s->slot[s->tail], s->len[s->tail]);'
+case_ RED   "SCN-01: HK store not drained on contact"                "$A" capstone/src/obdh.c "        drain(c, &c->hk_store); /* ... then routine housekeeping */" ""
+case_ RED   "SCN-01: store drains newest first (LIFO, not FIFO)"     "$A" capstone/src/store.c "    memcpy(out, s->slot[s->tail], s->len[s->tail]);" "$LIFO"
+case_ RED   "SCN-01: HK not stamped at production (time 0)"          "$A" capstone/src/app.c "hk_tm_build(tm, sizeof(tm), &s_hk_seq, obt_now(), &st)" "hk_tm_build(tm, sizeof(tm), &s_hk_seq, 0u, &st)"
+case_ RED   "SCN-01: telemetry task produces HK every other cycle"   "$A" capstone/src/app.c "vTaskDelayUntil(&last, s_cycle_ticks);" "vTaskDelayUntil(&last, 2u * s_cycle_ticks);"
+case_ RED   "SCN-01 checks silently not run"                         "$A" capstone/tests/test_scn01.c 'return harness_run("SCN-01", script, scn01_checks);' "(void) script; (void) scn01_checks; return 0;"
+# The Session 13 brief's sketch, run as written (GNU grep): it passes on today's tree, where 17
 # requirements have no test, because traceability.md lists every ID. Expected GREEN = it cannot fail.
 SKETCH='for id in $(/usr/bin/grep -oE "(SYS|SW-[A-Z]+|)-[0-9]+" capstone/requirements.md | sort -u); do /usr/bin/grep -rqs "$id" capstone/tests capstone/traceability.md || { echo "UNTESTED: $id"; exit 1; }; done'
-case_ GREEN "brief's grep sketch, 23 requirements untested"         "$SKETCH" capstone/README.md "Capstone" "Capstone"
+case_ GREEN "brief's grep sketch, 17 requirements untested"         "$SKETCH" capstone/README.md "Capstone" "Capstone"
 
 if [ $missed -ne 0 ]; then echo "demo_gates: a gate did not behave as expected" >&2; exit 1; fi
 echo "demo_gates: every gate went red on its fault (the two expected GREENs are the plain build missing the memory error and the brief's grep sketch)"

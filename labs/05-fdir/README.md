@@ -18,7 +18,7 @@ monitors (power/thermal/battery) + watchdog -> worst severity + source mask
   printed timelines). It has no `main()`: `labs/04-obdh/obdh_test.c` runs the Session 9 checks and
   then calls `fdir_selfcheck()`.
 
-Also touched for this lab: `labs/01-foundation/hk_state.h` (state type split out of
+Also touched for this lab: `labs/01-foundation/hk_state.h` (`capstone/src/hk_state.h` since Session 15) (state type split out of
 `hk_telemetry.c`, no behaviour change), `capstone/src/uplink.{h,c}` (lab 03 until Session 14) (TC[130,1] and its hook),
 `labs/04-obdh/obdh.{h,c}` (APID 0x068 routed like HK).
 

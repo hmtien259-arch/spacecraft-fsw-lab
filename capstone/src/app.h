@@ -9,9 +9,18 @@
  *                                                                 |
  *   radio transmitter <-- cfg.radio_tx -- vDownlinkTask <-- xDownlinkQueue <-- OBDH downlink callback
  *
+ * Session 15 adds the producing half (SCN-01, nominal orbit):
+ *
+ *   vSamplerTask --xStateQueue (1-slot mailbox)--> vTelemetryTask --obdh_ingest()--> in contact: downlink
+ *   (5 x per HK cycle)       latest sample        (1 HK TM per cycle,               out of contact: HK store
+ *                                                  stamped with obt_now())           (drained on contact)
+ *   vReporterTask --obdh_build_hk() + obdh_ingest()--> OBDH housekeeping (store levels, drop counts)
+ *
  * The command task does not parse or dispatch anything itself: obdh_ingest() and
  * uplink_handle_tc() (moved from labs 03 and 04) already do, and have unit tests. Re-implementing
- * them here, as the session sketch does, would create a second copy of the command path.
+ * them here, as the session sketch does, would create a second copy of the command path. For the
+ * same reason there is no obdh_emit()/set_contact() pair as in the Session 15 sketch: the router
+ * (obdh_route) and the in-order drain (obdh_set_contact) already exist in obdh.c.
  *
  * Shared state: the OBDH context (router, stores, command counters) is used by every task that
  * produces or consumes packets, so it is accessed only while holding xObdhMutex (SW-RT-02).
@@ -46,10 +55,21 @@ typedef struct {
  * stored packets in one call, more than the queue holds, so waiting is the normal case there. */
 #define APP_DOWNLINK_SEND_WAIT_MS  100u
 
-/* Priorities: the actual FreeRTOS values, larger = higher (docs/12-capstone-baseline.md). */
+/* Priorities: the actual FreeRTOS values, larger = higher (docs/12-capstone-baseline.md task
+ * table). Periodic tasks are rate monotonic (SW-RT-01): sampler (cycle / 5) > telemetry (cycle) >
+ * reporter (5 cycles). +4 is kept free for the FDIR task (Session 16). */
+#define APP_PRIO_SAMPLER   ( tskIDLE_PRIORITY + 5 )
 #define APP_PRIO_COMMAND   ( tskIDLE_PRIORITY + 3 )
+#define APP_PRIO_TELEMETRY ( tskIDLE_PRIORITY + 2 )
 #define APP_PRIO_DOWNLINK  ( tskIDLE_PRIORITY + 2 )
+#define APP_PRIO_REPORTER  ( tskIDLE_PRIORITY + 1 )
 #define APP_PRIO_SIM       ( tskIDLE_PRIORITY + 6 ) /* host-only simulation / test tasks */
+
+/* Rates, relative to the housekeeping cycle (app_config.cycle_ms; 1 s in flight). */
+#define APP_SAMPLES_PER_CYCLE     5u /* sampler: 200 ms at a 1 s cycle, as in lab 02 */
+/* OBDH housekeeping every 5 cycles, not every cycle: both HK APIDs share the 16-slot HK store, and
+ * at one OBDH HK per cycle a 10-cycle outage (SCN-01) would need 20 slots and overwrite data. */
+#define APP_OBDH_HK_EVERY_CYCLES  5u
 #define APP_STACK_WORDS    ( configMINIMAL_STACK_SIZE * 2 )
 
 /* Where downlinked packets go: the radio transmitter (simulated on the host). Called from the
@@ -60,6 +80,7 @@ typedef struct {
     app_radio_tx_fn radio_tx;
     void           *radio_user;
     int             in_contact; /* ground contact at start-up */
+    uint32_t        cycle_ms;   /* housekeeping cycle; a multiple of APP_SAMPLES_PER_CYCLE ticks */
 } app_config;
 
 typedef struct {
@@ -73,14 +94,24 @@ typedef struct {
     uint32_t downlink_queued;   /* packets the OBDH handed to the downlink queue   */
     uint32_t downlink_lost;     /* downlink queue still full after the wait        */
     uint32_t downlink_sent;     /* packets given to the radio                      */
+    uint32_t hk_produced;       /* HK TM packets built by the telemetry task       */
+    uint32_t hk_no_sample;      /* HK cycles with no sample yet (none expected)    */
+    uint32_t obdh_hk_produced;  /* OBDH HK packets built by the reporter           */
+    uint32_t hk_store_count;    /* HK store fill level now                         */
+    uint32_t hk_store_dropped;  /* HK store losses, cumulative (SW-OB-04)          */
+    uint32_t obdh_stored;
     uint32_t obdh_dispatched;
     uint32_t obdh_drop_unknown;
     uint32_t obdh_drop_malformed;
 } app_stats;
 
 /* Creates the mutex, queues, OBDH context and the application tasks. Call once, before
- * vTaskStartScheduler(). Returns pdPASS, or pdFAIL if any kernel object could not be created
- * (nothing is started in that case). */
+ * vTaskStartScheduler(). Returns pdPASS, or pdFAIL if the configuration is invalid (cycle_ms not
+ * a positive multiple of APP_SAMPLES_PER_CYCLE ticks) or any kernel object could not be created.
+ *
+ * All periodic tasks start at tick 0 with periods that divide the cycle, so their releases are
+ * phase aligned: at a cycle boundary the sampler runs before the telemetry task (higher priority),
+ * and the HK packet of cycle k is always built from a sample taken in cycle k. */
 BaseType_t app_create(const app_config *cfg);
 
 /* The radio receiver's hand-off of one uplinked frame. Copies it onto the command queue without

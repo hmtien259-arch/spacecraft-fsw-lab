@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <stdint.h>
 
-#include "hk_state.h" /* spacecraft_state, thresholds, prototypes: shared with labs/05-fdir */
+#include "../../capstone/src/hk_state.h" /* spacecraft_state, thresholds, prototypes: shared with labs/05-fdir */
 
 static uint64_t g_sim_tick_ms = 0;        /* simulated monotonic timestamp */
 
