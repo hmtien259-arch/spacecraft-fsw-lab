@@ -48,6 +48,21 @@ For each of SCN-01..06: the script, the decoded downlink log extract that shows 
 condition, and the CI run that produced it. Failures found while bringing a scenario up are
 reported here too, with the fix, because they are the most useful evidence the campaign produces.
 
+*Summary (Session 17).* The six scenarios together show that the stack does the right thing both
+when things go well and when they do not, judged only by what the ground receives. SCN-01 and
+SCN-02 cover the nominal half: housekeeping is produced once per cycle, stored across a contact
+gap and delivered in production order with its onboard time, and a telecommand is accepted,
+executed and verified end to end. SCN-03 and SCN-04 cover autonomy: a persistent fault, and a
+task that stops proving it is alive, are confirmed by the persistence filter, worked through the
+three-step recovery ladder and contained in SAFE with no ground involved. Every step is reported
+as a Service 5 event that survives the outage and is drained before housekeeping, and only a
+ground telecommand leaves SAFE. SCN-05 and SCN-06 cover the edges: a store driven past capacity
+stays bounded, keeps the newest data and reports every loss in housekeeping; a corrupt or unknown
+command is rejected with a failure report and provably not executed, and the command path keeps
+working. Every fault entered through the test-only injection interface, which the nominal build
+does not contain, and with no fault injected the test build downlinks exactly the same bytes as
+the nominal build.
+
 ## 7. Limitations and future work (the hardware boundary)
 
 What is simulated (OBC and RTOS on the POSIX port, sensors, RF link, host clock, faults by
