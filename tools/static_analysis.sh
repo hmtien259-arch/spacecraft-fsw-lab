@@ -26,16 +26,19 @@ TEST="$BASE,-cert-err33-c,-bugprone-unsafe-functions,-cert-msc24-c,-cert-msc33-c
 
 is_test() { case "$(basename "$1")" in *_test.c|test_*.c|main.c) return 0;; esac; return 1; }
 
-# capstone/src: the lab 03/04 modules moved there in Session 14. The FreeRTOS-dependent capstone files
+# capstone/src: the lab 03/04 modules moved there in Session 14, and in Session 16 the FDIR monitors, the
+# generated step (lab 06) and its executor (-Icapstone/tests: sensors.c now includes the frozen
+# fault_inject.h hook header). The FreeRTOS-dependent capstone files
 # (app, sim link, main, hooks, obtime) are covered by cppcheck in tools/capstone_gates.sh.
 files=(labs/01-foundation/*.c labs/03-tmtc/*.c labs/04-obdh/*.c labs/05-fdir/*.c labs/06-mbd/*.c
        capstone/src/ccsds.c capstone/src/pus.c capstone/src/tc.c capstone/src/verify.c capstone/src/uplink.c
-       capstone/src/obdh.c capstone/src/store.c capstone/src/sensors.c capstone/src/hk_tm.c)
+       capstone/src/obdh.c capstone/src/store.c capstone/src/sensors.c capstone/src/hk_tm.c
+       capstone/src/fdir_monitor.c capstone/src/fdir_step_gen.c capstone/src/fdir_exec.c)
 echo "$("$TIDY" --version | grep -o 'version [0-9.]*' | head -n 1) ($TIDY): ${#files[@]} files"
 status=0
 for f in "${files[@]}"; do
     checks="$BASE"; is_test "$f" && checks="$TEST"
-    out="$("$TIDY" -quiet -warnings-as-errors='*' -checks="$checks" "$f" -- -std=c11 -Icapstone/src -Ilabs/05-fdir -Ilabs/06-mbd 2>&1 || true)"
+    out="$("$TIDY" -quiet -warnings-as-errors='*' -checks="$checks" "$f" -- -std=c11 -Icapstone/src -Icapstone/tests -Ilabs/05-fdir -Ilabs/06-mbd 2>&1 || true)"
     if grep -qE "(warning|error):" <<<"$out"; then
         grep -E "(warning|error):" <<<"$out" | sed "s|^$ROOT/||" >&2
         status=1

@@ -6,7 +6,7 @@ Reads labs/06-mbd/fdir_model.txt (the single source of truth) and emits:
     python3 labs/06-mbd/generate.py            C source of the step functions   -> stdout
     python3 labs/06-mbd/generate.py --header   C header (types, enums, API)     -> stdout
     python3 labs/06-mbd/generate.py --trace    transition traceability (md)     -> stdout
-    python3 labs/06-mbd/generate.py --write    write all three files next to the model
+    python3 labs/06-mbd/generate.py --write    write all three files (the C into capstone/src, since Session 16)
     python3 labs/06-mbd/generate.py --check    fail if a committed generated file differs
                                                from what the model generates (catches hand edits)
 
@@ -25,8 +25,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(HERE, "fdir_model.txt")
 REQS_PATH = os.path.join(HERE, "requirements.md")
-OUT_C = os.path.join(HERE, "fdir_step_gen.c")
-OUT_H = os.path.join(HERE, "fdir_step_gen.h")
+# The generated step is flight code of the capstone (Session 16), so it is written there; the
+# model, the generator and the generated traceability stay with lab 06.
+CAP_SRC = os.path.join(HERE, "..", "..", "capstone", "src")
+OUT_C = os.path.normpath(os.path.join(CAP_SRC, "fdir_step_gen.c"))
+OUT_H = os.path.normpath(os.path.join(CAP_SRC, "fdir_step_gen.h"))
 OUT_TRACE = os.path.join(HERE, "traceability.md")
 
 CTYPES = {"u8": "uint8_t", "u16": "uint16_t"}
@@ -405,7 +408,7 @@ def transition_text(r):
 def gen_c(m):
     L = banner(m, "Step functions of the FDIR state machine generated from the model.")
     L += ["", '#include "fdir_step_gen.h"',
-          '#include "../05-fdir/fdir.h" /* HEALTH_*, EVT_*, SEV_*, RECOVERY_*, FDIR_MAX_ATTEMPTS: the shared interface constants */',
+          '#include "fdir_monitor.h" /* HEALTH_*, EVT_*, SEV_*, RECOVERY_*, FDIR_MAX_ATTEMPTS: the shared interface constants */',
           ""]
     L += [
         "/* Runtime support: effects are appended in the order they are requested. */",
@@ -476,9 +479,11 @@ def gen_c(m):
     L.append("}")
     L.append("")
     L.append("int fdir_gen_ctx_same(const fdir_gen_ctx *a, const fdir_gen_ctx *b) {")
-    # bitwise & on 0/1 values: no short-circuit, so no branch per field in coverage reports
-    terms = ["(a->state == b->state)"] + ["(a->%s == b->%s)" % (n, n) for n, _t, _i in m.vars]
-    L.append("    return " + " &\n           ".join(terms) + ";")
+    # XOR per field, OR-ed together, one comparison at the end: no short-circuit, so no branch per
+    # field in coverage reports, and no bitwise operator on a Boolean (cppcheck bitwiseOnBoolean)
+    terms = ["((uint32_t) a->state ^ (uint32_t) b->state)"] + \
+            ["((uint32_t) a->%s ^ (uint32_t) b->%s)" % (n, n) for n, _t, _i in m.vars]
+    L.append("    return (" + " |\n            ".join(terms) + ") == 0u;")
     L.append("}")
     L.append("")
     L.append("const char *fdir_gen_state_name(fdir_gen_state_t s) {")

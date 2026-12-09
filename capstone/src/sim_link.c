@@ -42,13 +42,15 @@ static void vUplinkTask(void *pv) {
     (void) pv;
     const sim_plan *p = s_plan;
     size_t next = 0;
-    TickType_t last = xTaskGetTickCount();
+    TickType_t last = APP_EPOCH; /* same time origin as the application tasks (app.h) */
     for (uint32_t cyc = 0;; ++cyc) {
         s_cycle = cyc;
         while (next < p->n_events && p->events[next].cycle == cyc) {
             const sim_event *e = &p->events[next++];
             if (e->kind == SIM_EV_CONTACT) {
                 app_set_contact(e->contact);
+            } else if (e->kind == SIM_EV_CALL) {
+                if (e->call != NULL) { e->call(e->arg_a, e->arg_b); }
             } else {
                 (void) app_uplink_receive(e->frame.data, e->frame.len); /* refusals are counted */
             }

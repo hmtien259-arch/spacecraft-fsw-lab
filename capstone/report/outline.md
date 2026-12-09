@@ -56,7 +56,10 @@ station, radiation effects, worst-case timing on target (PIL/HIL), real attitude
 control. Each limit comes with the evidence that would close it. Known simplifications in the
 software itself: the HK production time travels in the first payload field, not in a PUS-C TM
 secondary header time field (the lab header has none; widening it changes every TM packet), and
-onboard time is the scheduler tick, not a hardware counter. Review-only items: requirement
+onboard time is the scheduler tick, not a hardware counter. FDIR recovery actions (retry, device
+reset, switch to redundant) are requested and reported but only recorded, since there is no device to act
+on; the FDIR state reaches the ground through the HK mode byte and the events, with no FDIR
+housekeeping packet yet (`docs/15-capstone-scn03.md`). Review-only items: requirement
 completeness, safe-mode appropriateness, coding standard, event design.
 
 ## 8. Conclusion

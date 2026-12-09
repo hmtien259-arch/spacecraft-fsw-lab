@@ -5,7 +5,8 @@
 # that is supposed to catch it, and reports RED (caught) or GREEN (missed). A gate that has never
 # been seen failing is not evidence of anything. The last two cases show why the sanitizer job
 # exists: the same memory error passes the plain build and is caught only under ASan. The capstone
-# cases (Session 13) end with the brief's grep sketch, shown GREEN on purpose: it cannot fail.
+# cases (Session 13) end with the brief's grep sketch, shown GREEN on purpose: it cannot fail. The
+# acceptance coverage case is GREEN from Session 16, when the FDIR floor became armed.
 #
 #   bash tools/demo_gates.sh          # exit 0 only if every case except the marked "expected GREEN" is RED
 set -uo pipefail
@@ -44,7 +45,7 @@ T="bash tools/run_tests.sh"
 case_ RED   "invert the SAFE mode condition (HK-REQ-003)"            "$T" labs/01-foundation/hk_telemetry.c "s->bus_voltage < BUS" "s->bus_voltage > BUS"
 case_ RED   "FDIR escalation off by one (FDIR-REQ-005)"              "$T" labs/05-fdir/fdir.c "c->attempts >= FDIR_MAX_ATTEMPTS" "c->attempts > FDIR_MAX_ATTEMPTS"
 case_ RED   "compiler warning (unused variable) under -Werror"       "$T" capstone/src/store.c "#include" $'static int unused_demo;\n#include'
-case_ RED   "generated C edited by hand"                             "$T" labs/06-mbd/fdir_step_gen.c "FDIR_MAX_ATTEMPTS" "(FDIR_MAX_ATTEMPTS + 1)"
+case_ RED   "generated C edited by hand"                             "$T" capstone/src/fdir_step_gen.c "FDIR_MAX_ATTEMPTS" "(FDIR_MAX_ATTEMPTS + 1)"
 case_ RED   "model edited, generated files not regenerated"          "$T" labs/06-mbd/fdir_model.txt "T12, MONITORING, OK,              NOMINAL" "T12, MONITORING, OK,              SAFE   "
 case_ RED   "requirement added with no test"                         "$T" labs/03-tmtc/requirements.md "| TMTC-REQ-008 | No truncated" $'| TMTC-REQ-009 | untested one | |\n| TMTC-REQ-008 | No truncated'
 case_ RED   "test renamed, requirement still names the old one"      "$T" labs/03-tmtc/uplink_test.c "static void check_malformed(void)" "static void check_malformed_x(void)"
@@ -67,7 +68,13 @@ case_ RED   "scenario coverage disagrees with traceability"          "$C" capsto
 case_ RED   "fault injector visible in the nominal build (SW-FI-01)" "$G test" capstone/tests/fault_inject.h "#if defined(FSW_TEST)" "#if 1"
 case_ RED   "report outline loses a required section"                "$G report" capstone/report/outline.md "## 7. Limitations" "## 7. Hardware"
 case_ RED   "acceptance: a requirement still pending (--strict)"     "$C --strict" capstone/README.md "Capstone" "Capstone"
-case_ RED   "acceptance: coverage gate not armed"                    "REQUIRE_ARMED=1 $G coverage" capstone/README.md "Capstone" "Capstone"
+# Armed since Session 16 (FDIR product code exists), so the acceptance form now passes as is; the
+# case after it shows the armed FDIR branch floor biting: a guard with 8 conditions no test makes
+# true. (Not calling a capstone FDIR unit test is not enough: lab 05 and lab 06's back-to-back
+# tests, part of the same coverage run, exercise the same files.)
+case_ GREEN "acceptance: coverage gate armed (RED until Session 16)" "REQUIRE_ARMED=1 $G coverage" capstone/README.md "Capstone" "Capstone"
+UNTESTED=$'fdir_gen_state_t fdir_exec_cycle(fdir_exec *x, const spacecraft_state *s, health_t wd, uint8_t stalled) {\n    if (x->n_events == 0xFFFFFFFFu || x->n_event_lost == 0xFFFFFFFFu || x->n_recoveries == 0xFFFFFFFFu ||\n        x->n_effect_overflow == 0xFFFFFFFFu || x->ev_seq > 16383u || x->last_action > 3u || x->last_worst > 2u ||\n        stalled == 0xFFu) { return x->gen.state; }'
+case_ RED   "capstone FDIR code added with no test (branch floor)"   "$G coverage" capstone/src/fdir_exec.c "fdir_gen_state_t fdir_exec_cycle(fdir_exec *x, const spacecraft_state *s, health_t wd, uint8_t stalled) {" "$UNTESTED"
 # Capstone application and SCN-02 (Session 14). SKIP_RTOS=0: these need the FreeRTOS kernel.
 A="SKIP_RTOS=0 $G test"
 case_ RED   "SCN-02: command task bypasses the OBDH router"          "$A" capstone/src/app.c "(void) obdh_ingest(&s_obdh, in.data, in.len);" "(void) in;"
@@ -85,10 +92,22 @@ case_ RED   "SCN-01: store drains newest first (LIFO, not FIFO)"     "$A" capsto
 case_ RED   "SCN-01: HK not stamped at production (time 0)"          "$A" capstone/src/app.c "hk_tm_build(tm, sizeof(tm), &s_hk_seq, obt_now(), &st)" "hk_tm_build(tm, sizeof(tm), &s_hk_seq, 0u, &st)"
 case_ RED   "SCN-01: telemetry task produces HK every other cycle"   "$A" capstone/src/app.c "vTaskDelayUntil(&last, s_cycle_ticks);" "vTaskDelayUntil(&last, 2u * s_cycle_ticks);"
 case_ RED   "SCN-01 checks silently not run"                         "$A" capstone/tests/test_scn01.c 'return harness_run("SCN-01", script, scn01_checks);' "(void) script; (void) scn01_checks; return 0;"
+# SCN-03 and SCN-04, fault to safe mode and the watchdog (Session 16): the FDIR seen through the
+# integrated stack. The event-drain order and the watchdog wiring are caught only by a scenario's
+# downlink; the persistence, TC[130,1] wiring and mode faults are caught first by test_fdir.c (the
+# gate stops at the first failing program), and SCN-03 asserts the same conditions again end to end.
+EVSWAP=$'        drain(c, &c->hk_store); /* ... then routine housekeeping */\n        drain(c, &c->ev_store); /* critical data first ... */'
+case_ RED   "SCN-03: stored events drained after the stored HK"      "$A" capstone/src/obdh.c $'        drain(c, &c->ev_store); /* critical data first ... */\n        drain(c, &c->hk_store); /* ... then routine housekeeping */' "$EVSWAP"
+case_ RED   "SCN-03: persistence filter off by one (acts on 1 cycle)" "$A" capstone/src/fdir_exec.c "fdir_init_gen(&x->gen, (uint8_t) FDIR_CONFIRM_CYCLES);" "fdir_init_gen(&x->gen, (uint8_t) (FDIR_CONFIRM_CYCLES - 1u));"
+case_ RED   "SCN-03: TC[130,1] not wired to the FDIR (no ground exit)" "$A" capstone/src/fdir_exec.c "    obdh->uplink.exit_safe_hook = exit_safe_hook;" "    (void) exit_safe_hook;"
+case_ RED   "SCN-03: HK mode not driven by the FDIR state"           "$A" capstone/src/fdir_exec.c "x->gen.state == FDIR_GEN_STATE_SAFE ? MODE_SAFE" "x->gen.state == FDIR_GEN_STATE_RECOVERING ? MODE_SAFE"
+case_ RED   "SCN-04: watchdog result not passed to the FDIR"         "$A" capstone/src/app.c "wd = watchdog_check(&s_wd, &stalled);" "(void) watchdog_check(&s_wd, &stalled);"
+case_ RED   "SCN-03 checks silently not run"                         "$A" capstone/tests/test_scn03.c 'return harness_run("SCN-03", script, scn03_checks);' "(void) script; (void) scn03_checks; return 0;"
+case_ RED   "SCN-04 checks silently not run"                         "$A" capstone/tests/test_scn04.c 'return harness_run("SCN-04", script, scn04_checks);' "(void) script; (void) scn04_checks; return 0;"
 # The Session 13 brief's sketch, run as written (GNU grep): it passes on today's tree, where 17
 # requirements have no test, because traceability.md lists every ID. Expected GREEN = it cannot fail.
 SKETCH='for id in $(/usr/bin/grep -oE "(SYS|SW-[A-Z]+|)-[0-9]+" capstone/requirements.md | sort -u); do /usr/bin/grep -rqs "$id" capstone/tests capstone/traceability.md || { echo "UNTESTED: $id"; exit 1; }; done'
 case_ GREEN "brief's grep sketch, 17 requirements untested"         "$SKETCH" capstone/README.md "Capstone" "Capstone"
 
 if [ $missed -ne 0 ]; then echo "demo_gates: a gate did not behave as expected" >&2; exit 1; fi
-echo "demo_gates: every gate went red on its fault (the two expected GREENs are the plain build missing the memory error and the brief's grep sketch)"
+echo "demo_gates: every gate went red on its fault (the three expected GREENs: the plain build missing the memory error, the armed coverage gate passing its acceptance form, the brief's grep sketch)"

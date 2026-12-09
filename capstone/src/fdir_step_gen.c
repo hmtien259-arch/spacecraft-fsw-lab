@@ -12,7 +12,7 @@
  */
 
 #include "fdir_step_gen.h"
-#include "../05-fdir/fdir.h" /* HEALTH_*, EVT_*, SEV_*, RECOVERY_*, FDIR_MAX_ATTEMPTS: the shared interface constants */
+#include "fdir_monitor.h" /* HEALTH_*, EVT_*, SEV_*, RECOVERY_*, FDIR_MAX_ATTEMPTS: the shared interface constants */
 
 /* Runtime support: effects are appended in the order they are requested. */
 static fdir_gen_effect *fdir_gen_push(fdir_gen_out *out) {
@@ -91,16 +91,16 @@ const char *fdir_gen_transition_text(unsigned index) {
 }
 
 int fdir_gen_ctx_same(const fdir_gen_ctx *a, const fdir_gen_ctx *b) {
-    return (a->state == b->state) &
-           (a->attempts == b->attempts) &
-           (a->fault_streak == b->fault_streak) &
-           (a->prev_worst == b->prev_worst) &
-           (a->source_mask == b->source_mask) &
-           (a->task_mask == b->task_mask) &
-           (a->n_faults == b->n_faults) &
-           (a->n_safe_entries == b->n_safe_entries) &
-           (a->n_filtered == b->n_filtered) &
-           (a->confirm_cycles == b->confirm_cycles);
+    return (((uint32_t) a->state ^ (uint32_t) b->state) |
+            ((uint32_t) a->attempts ^ (uint32_t) b->attempts) |
+            ((uint32_t) a->fault_streak ^ (uint32_t) b->fault_streak) |
+            ((uint32_t) a->prev_worst ^ (uint32_t) b->prev_worst) |
+            ((uint32_t) a->source_mask ^ (uint32_t) b->source_mask) |
+            ((uint32_t) a->task_mask ^ (uint32_t) b->task_mask) |
+            ((uint32_t) a->n_faults ^ (uint32_t) b->n_faults) |
+            ((uint32_t) a->n_safe_entries ^ (uint32_t) b->n_safe_entries) |
+            ((uint32_t) a->n_filtered ^ (uint32_t) b->n_filtered) |
+            ((uint32_t) a->confirm_cycles ^ (uint32_t) b->confirm_cycles)) == 0u;
 }
 
 const char *fdir_gen_state_name(fdir_gen_state_t s) {
