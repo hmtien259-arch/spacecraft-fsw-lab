@@ -9,9 +9,10 @@
  * application's housekeeping cycles share tick 0 and one period: the HK packet produced in cycle k
  * carries a production time in [k, k+1) cycles.
  *
- * Script commands: `contact on|off`, `uplink TC <service> <subtype> [ack=0xN]`, `uplink_raw <hex>`,
+ * Script commands: `contact on|off`, `uplink TC <service> <subtype> [ack=0xN] [data=<hex>]`, `uplink_raw <hex>`,
  * `inject <FI_NAME> <param>`, `clear <FI_NAME>` (Session 16: fault_inject() / fault_clear() from the
- * ground station task at that cycle, test builds only), `end`. An unknown fault name is a load
+ * ground station task at that cycle, test builds only), `end`. `inject FI_BAD_TC <variant>` (Session
+ * 17) is an uplink instead: the ground station sends the malformed TC[17,1] of that variant once. An unknown fault name is a load
  * error, so a fault scenario cannot run without its fault.
  */
 #ifndef HARNESS_H
@@ -25,6 +26,7 @@
 
 #define HARNESS_MAX_EVENTS 32u
 #define HARNESS_CYCLE_MS   20u /* one cycle in test runs: short, so CI stays fast */
+#define HARNESS_MAX_CYCLES 64u /* longest script (end cycle + settling) the per-cycle record covers */
 
 typedef struct {
     char      path[128];
@@ -60,6 +62,12 @@ size_t harness_downlink(tm_view *out, size_t max);
  * returns how many. Since Session 15 housekeeping flows in every scenario, so a check about one
  * data flow (the command reports, the HK stream) selects that flow's APID first. */
 size_t tm_select_apid(const tm_view *in, size_t n, uint16_t apid, tm_view *out, size_t max);
+
+/* The application's counters as they stood at the start of `cycle`, i.e. after everything of the
+ * cycles before it (recorded by the ground station before that cycle's events). 1, or 0 if that
+ * cycle was not reached. Lets a check say what one cycle changed, e.g. SCN-06: a rejected command
+ * must leave `executed` unchanged across its own cycle. */
+int harness_stats_at(uint32_t cycle, app_stats *out);
 
 /* Records one check result; prints the expression and location when it fails. */
 void harness_check(int ok, const char *expr, const char *file, int line);

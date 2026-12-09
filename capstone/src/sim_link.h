@@ -33,11 +33,16 @@ typedef struct {
     int            arg_b;
 } sim_event;
 
+/* Optional observer, called by the ground station at the start of every cycle, before that cycle's
+ * events (the harness records the application's counters with it: SCN-06's negative assertion). */
+typedef void (*sim_cycle_fn)(uint32_t cycle);
+
 typedef struct {
     const sim_event *events;     /* sorted by cycle */
     size_t           n_events;
     uint32_t         end_cycle;  /* the plan is complete when this cycle has started */
     uint32_t         cycle_ms;   /* length of one cycle */
+    sim_cycle_fn     on_cycle;   /* may be NULL */
 } sim_plan;
 
 #define SIM_CAPTURE_MAX 128u

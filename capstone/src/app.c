@@ -27,10 +27,25 @@ static uint16_t   s_hk_seq; /* APID_HK sequence count; only the telemetry task u
 static app_config s_cfg;
 static TickType_t s_cycle_ticks;
 
+/* SW-RT-02, checked while running (Session 17): every place that touches the shared OBDH / FDIR state
+ * first confirms that the calling task holds xObdhMutex. The counters themselves are a few words in
+ * a critical section. Every scenario asserts lock_violations == 0 and lock_checks > 0 (harness.c),
+ * and tools/demo_gates.sh shows a removed xSemaphoreTake() being caught. */
+static uint32_t s_lock_checks, s_lock_violations;
+
+static void must_hold_obdh(void) {
+    const int held = xSemaphoreGetMutexHolder(xObdhMutex) == xTaskGetCurrentTaskHandle();
+    taskENTER_CRITICAL();
+    s_lock_checks++;
+    if (!held) { s_lock_violations++; }
+    taskEXIT_CRITICAL();
+}
+
 /* OBDH downlink callback. Runs in the task that called into the OBDH, with xObdhMutex held. */
 static void obdh_to_downlink_queue(void *user, const uint8_t *pkt, size_t len) {
     (void) user;
     static packet_buf pb; /* only ever used under xObdhMutex: one producer at a time */
+    must_hold_obdh();
     if (len > sizeof(pb.data)) {
         s_stats.downlink_lost++;
         return;
@@ -52,6 +67,7 @@ static void vCommandTask(void *pv) {
     for (;;) {
         if (xQueueReceive(xCommandQueue, &in, portMAX_DELAY) != pdPASS) { continue; }
         (void) xSemaphoreTake(xObdhMutex, portMAX_DELAY);
+        must_hold_obdh();
         s_obdh.onboard_time = obt_now(); /* a command can raise an event (TC[130,1]) to store */
         (void) obdh_ingest(&s_obdh, in.data, in.len);
         (void) xSemaphoreGive(xObdhMutex);
@@ -62,8 +78,25 @@ static void vCommandTask(void *pv) {
  * it records with a stored packet) is set from the onboard clock first, so the application has
  * one source of time; obdh_tick() stays for the lab 04 unit tests, which have no scheduler. */
 static void ingest_produced(const uint8_t *pkt, size_t len) {
+    must_hold_obdh();
     s_obdh.onboard_time = obt_now();
     (void) obdh_ingest(&s_obdh, pkt, len);
+}
+
+/* Fault entry point FI_STORE_FULL (test builds only; one shot): tops a store up to STORE_CAP, as if
+ * a long outage had already filled it, so every packet stored afterwards must overwrite the oldest
+ * (SCN-05, SW-OB-04). param 0 fills the housekeeping store, 1 the event store. The filler is the
+ * CCSDS idle packet (APID 0x7FF, no secondary header), the standard fill a ground station discards,
+ * so it cannot be mistaken for telemetry. Called by the telemetry task with xObdhMutex held. */
+static void fi_store_full(void) {
+    // cppcheck-suppress variableScope ; nominal build: FI_ACTIVE() is the constant 0, the frozen hook pattern (fault_inject.h)
+    int which = 0;
+    must_hold_obdh();
+    if (FI_ACTIVE(FI_STORE_FULL, &which)) {
+        static const uint8_t idle[7] = { 0x07u, 0xFFu, 0xC0u, 0x00u, 0x00u, 0x00u, 0x55u };
+        packet_store *ps = (which == 1) ? &s_obdh.ev_store : &s_obdh.hk_store;
+        while (ps->count < STORE_CAP) { (void) store_put_at(ps, idle, sizeof(idle), obt_now()); }
+    }
 }
 
 /* A monitored task's heartbeat (SW-FD-02). The counters are written by three tasks and read by the
@@ -117,6 +150,7 @@ static void vFdirTask(void *pv) {
         }
         taskEXIT_CRITICAL();
         (void) xSemaphoreTake(xObdhMutex, portMAX_DELAY);
+        must_hold_obdh();
         s_obdh.onboard_time = obt_now();
         (void) fdir_exec_cycle(&s_fdir, &st, wd, stalled);
         s_stats.fdir_cycles++;
@@ -136,11 +170,15 @@ static void vTelemetryTask(void *pv) {
         kick(TASK_TELEMETRY);
         const int have = xQueuePeek(xStateQueue, &st, 0) == pdPASS;
         (void) xSemaphoreTake(xObdhMutex, portMAX_DELAY);
+        fi_store_full();
         if (have) {
             /* The vehicle mode is FDIR's, read under the mutex FDIR changes it under: no task
              * keeps its own copy (Session 15 review: no unprotected shared mode variable). */
+            must_hold_obdh();
             st.mode = fdir_exec_mode(&s_fdir);
-            const size_t n = hk_tm_build(tm, sizeof(tm), &s_hk_seq, obt_now(), &st);
+            /* stamped with the cycle's scheduled release (`last` is this iteration's release tick):
+             * deterministic, unlike the tick at which this task got the CPU (obtime.h) */
+            const size_t n = hk_tm_build(tm, sizeof(tm), &s_hk_seq, obt_at_tick((uint32_t) last), &st);
             ingest_produced(tm, n);
             s_stats.hk_produced++;
         } else {
@@ -195,6 +233,27 @@ static void vDownlinkTask(void *pv) {
     }
 }
 
+/* The task set (SW-RT-01), the one place priorities and release rates are written: app_create()
+ * creates the tasks from it and app_task_table() reports it with each task's LIVE priority, so the
+ * rate-monotonic test checks the tasks that really run. per_cycle: releases per HK cycle (period =
+ * cycle / per_cycle), 0 = aperiodic, placed by urgency with the reason given. FDIR is released by
+ * the sampler's first sample of each cycle, so it runs at a fixed rate of once per cycle. */
+static const struct {
+    TaskFunction_t fn;
+    const char    *name;
+    UBaseType_t    priority;
+    uint32_t       per_cycle;
+    const char    *reason;
+} k_tasks[APP_N_TASKS] = {
+    { vSamplerTask,   "sampler",   APP_PRIO_SAMPLER,   APP_SAMPLES_PER_CYCLE, "periodic" },
+    { vFdirTask,      "fdir",      APP_PRIO_FDIR,      1u, "once per cycle, released by the sampler; above every task that could delay fault handling" },
+    { vCommandTask,   "command",   APP_PRIO_COMMAND,   0u, "aperiodic: below FDIR (a TC flood cannot delay fault response), above HK (a command is verified without waiting behind HK)" },
+    { vTelemetryTask, "telemetry", APP_PRIO_TELEMETRY, 1u, "periodic" },
+    { vDownlinkTask,  "downlink",  APP_PRIO_DOWNLINK,  0u, "aperiodic: runs only when packets are queued; producers block on a full queue, so it must not starve" },
+    { vReporterTask,  "reporter",  APP_PRIO_REPORTER,  1u, "periodic" },
+};
+static TaskHandle_t s_task_handle[APP_N_TASKS];
+
 BaseType_t app_create(const app_config *cfg) {
     if (cfg == NULL) { return pdFAIL; }
     const TickType_t cycle = pdMS_TO_TICKS(cfg->cycle_ms);
@@ -205,6 +264,7 @@ BaseType_t app_create(const app_config *cfg) {
     memset(&s_stats, 0, sizeof(s_stats));
     s_downlink_sent = 0;
     obdh_init(&s_obdh, obdh_to_downlink_queue, NULL, cfg->in_contact);
+    s_obdh.uplink.time_set_hook = obt_set; /* TC[132,1], SW-OB-07: runs in the command task, mutex held */
     fdir_exec_init(&s_fdir, &s_obdh, obt_now); /* also wires TC[130,1] to the FDIR */
     memset(&s_wd, 0, sizeof(s_wd));
 
@@ -218,15 +278,26 @@ BaseType_t app_create(const app_config *cfg) {
         return pdFAIL;
     }
 
-    if (xTaskCreate(vSamplerTask, "sampler", APP_STACK_WORDS, NULL, APP_PRIO_SAMPLER, NULL) != pdPASS ||
-        xTaskCreate(vFdirTask, "fdir", APP_STACK_WORDS, NULL, APP_PRIO_FDIR, NULL) != pdPASS ||
-        xTaskCreate(vCommandTask, "command", APP_STACK_WORDS, NULL, APP_PRIO_COMMAND, NULL) != pdPASS ||
-        xTaskCreate(vTelemetryTask, "telemetry", APP_STACK_WORDS, NULL, APP_PRIO_TELEMETRY, NULL) != pdPASS ||
-        xTaskCreate(vDownlinkTask, "downlink", APP_STACK_WORDS, NULL, APP_PRIO_DOWNLINK, NULL) != pdPASS ||
-        xTaskCreate(vReporterTask, "reporter", APP_STACK_WORDS, NULL, APP_PRIO_REPORTER, NULL) != pdPASS) {
-        return pdFAIL;
+    s_lock_checks = 0;
+    s_lock_violations = 0;
+    for (size_t i = 0; i < APP_N_TASKS; ++i) {
+        if (xTaskCreate(k_tasks[i].fn, k_tasks[i].name, APP_STACK_WORDS, NULL, k_tasks[i].priority,
+                        &s_task_handle[i]) != pdPASS) {
+            return pdFAIL;
+        }
     }
     return pdPASS;
+}
+
+size_t app_task_table(app_task_info *out, size_t max) {
+    size_t n = 0;
+    for (; n < APP_N_TASKS && n < max; ++n) {
+        out[n].name = k_tasks[n].name;
+        out[n].priority = s_task_handle[n] != NULL ? uxTaskPriorityGet(s_task_handle[n]) : 0u;
+        out[n].period = k_tasks[n].per_cycle == 0u ? 0u : s_cycle_ticks / k_tasks[n].per_cycle;
+        out[n].reason = k_tasks[n].reason;
+    }
+    return n;
 }
 
 BaseType_t app_uplink_receive(const uint8_t *frame, size_t len) {
@@ -246,6 +317,7 @@ BaseType_t app_uplink_receive(const uint8_t *frame, size_t len) {
 
 void app_set_contact(int in_contact) {
     (void) xSemaphoreTake(xObdhMutex, portMAX_DELAY);
+    must_hold_obdh();
     obdh_set_contact(&s_obdh, in_contact);
     (void) xSemaphoreGive(xObdhMutex);
 }
@@ -260,6 +332,8 @@ void app_get_stats(app_stats *out) {
     out->conn_tests          = s_obdh.uplink.conn_tests;
     taskENTER_CRITICAL();
     out->downlink_sent       = s_downlink_sent;
+    out->lock_checks         = s_lock_checks;
+    out->lock_violations     = s_lock_violations;
     taskEXIT_CRITICAL();
     out->fdir_state          = (uint8_t) s_fdir.gen.state;
     out->fdir_events         = s_fdir.n_events;

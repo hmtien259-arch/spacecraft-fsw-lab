@@ -45,6 +45,7 @@ static void vUplinkTask(void *pv) {
     TickType_t last = APP_EPOCH; /* same time origin as the application tasks (app.h) */
     for (uint32_t cyc = 0;; ++cyc) {
         s_cycle = cyc;
+        if (p->on_cycle != NULL) { p->on_cycle(cyc); }
         while (next < p->n_events && p->events[next].cycle == cyc) {
             const sim_event *e = &p->events[next++];
             if (e->kind == SIM_EV_CONTACT) {

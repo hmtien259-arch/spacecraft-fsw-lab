@@ -1,0 +1,11 @@
+# SCN-05 - Store overflow out of contact (capstone/scenarios.md)
+# Out of contact from cycle 0. At cycle 2 the HK store is topped up to STORE_CAP = 16 with CCSDS idle
+# packets (FI_STORE_FULL 0, one shot), so every packet stored from then on must overwrite the oldest.
+# HK keeps flowing (one per cycle, OBDH HK every 5 cycles) until the pass at cycle 13.
+# Pass: the store never holds more than 16 and never refuses the newest packet; OBDH HK shows
+# hk_dropped equal to the overwritten packets, cumulative across the drain; the pass drains the 16
+# newest in FIFO order.
+0   contact     off
+2   inject      FI_STORE_FULL 0
+13  contact     on
+15  end

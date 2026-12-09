@@ -24,6 +24,12 @@ A scenario is a plain text file, `capstone/tests/scenarios/SCN-xx.scn`, read by 
   30       end                                   # last cycle; the run must reach it
 ```
 
+Harness extensions after the freeze, which add to the format and change no scenario:
+`uplink TC <svc> <sub> [ack=0xN] [data=<hex>]` carries application data (Session 17, for the
+non-frozen OBDH command test), and `inject FI_BAD_TC <variant>` is carried out by the ground station
+as one uplink of the malformed TC[17,1] of that variant (Session 17: the uplink is where a bad
+command enters, so this fault has no product-side hook).
+
 `<cycle>` is the housekeeping cycle number (onboard time in cycles since boot), so a run does not
 depend on host timing. The harness logs every downlinked packet in decoded form, and that log is
 the evidence attached to the report (section 6).

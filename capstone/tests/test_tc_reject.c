@@ -45,13 +45,28 @@ static void test_reject_malformed(const scenario *s) { expect_accept_fail(s, 2u,
 /* Cycle 3: a well-formed TC[99,99] has no handler for its (service, subtype) pair. */
 static void test_reject_unknown(const scenario *s) { expect_accept_fail(s, 3u, VFAIL_UNKNOWN_CMD); }
 
+/* Session 17 stretch goal: the other malformed variants of FI_BAD_TC (truncated, length field
+ * inconsistent, wrong APID, wrong PUS version) are rejected the same way, each with its own code, and
+ * none executes. Variants 4 and 5 carry a valid CRC, so the check that fires is the one named. */
+static void test_reject_bad_tc_variants(const scenario *s) {
+    expect_accept_fail(s, 6u, VFAIL_ILLEGAL_LEN);
+    expect_accept_fail(s, 7u, VFAIL_ILLEGAL_LEN);
+    expect_accept_fail(s, 8u, VFAIL_BAD_APID);
+    expect_accept_fail(s, 9u, VFAIL_BAD_HEADER);
+    for (uint32_t c = 6u; c <= 9u; ++c) {
+        app_stats before, after;
+        CHECK(harness_stats_at(c, &before) && harness_stats_at(c + 1u, &after));
+        CHECK(after.tc_executed == before.tc_executed && after.tc_rejected == before.tc_rejected + 1u);
+    }
+}
+
 /* Neither bad command executed: only the valid one at cycle 4 did, and no TM[17,2] appeared before
  * it. */
 static void test_reject_not_executed(const scenario *s) {
     (void) s;
     app_stats st;
     app_get_stats(&st);
-    CHECK(st.tc_rejected == 2u && st.tc_accepted == 1u);
+    CHECK(st.tc_rejected == 6u && st.tc_accepted == 1u); /* 2 here + 4 variants */
     CHECK(st.tc_executed == 1u && st.conn_tests == 1u);
     for (size_t i = 0; i < s_n; ++i) {
         if (s_dl[i].service == PUS_SERVICE_TEST) { CHECK(s_dl[i].cycle >= 4u); }
@@ -67,7 +82,7 @@ static void test_reject_then_valid(const scenario *s) {
     CHECK(v[0]->service == PUS_SERVICE_VERIFICATION && v[0]->subtype == PUS_VER_ACCEPT_OK);
     CHECK(v[1]->service == PUS_SERVICE_TEST && v[1]->subtype == PUS_TEST_CONNECTION_TEST_REPORT);
     CHECK(v[2]->service == PUS_SERVICE_VERIFICATION && v[2]->subtype == PUS_VER_COMPLETE_OK);
-    CHECK(s_n == 5u); /* 1 + 1 + 3: no other command report reached the ground */
+    CHECK(s_n == 9u); /* 1 + 1 + 3 + 4 variants: no other command report reached the ground */
 }
 
 static void reject_checks(const scenario *s) {
@@ -78,6 +93,7 @@ static void reject_checks(const scenario *s) {
     test_reject_unknown(s);
     test_reject_not_executed(s);
     test_reject_then_valid(s);
+    test_reject_bad_tc_variants(s);
 }
 
 int main(int argc, char **argv) {

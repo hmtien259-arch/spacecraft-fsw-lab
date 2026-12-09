@@ -55,6 +55,37 @@ static int fault_by_name(const char *t, fault_id_t *id) {
     return 0;
 }
 
+/* FI_BAD_TC (SCN-06): the malformed telecommand handed to the uplink once. The uplink is where a bad
+ * command enters a spacecraft, so this fault has no product-side hook: the ground station is the
+ * injection point, and the bytes are crafted here, in the test build only. Each variant starts from
+ * a valid TC[17,1] (ack accept + complete, the script's next sequence count) and breaks one thing.
+ * Variants 4 and 5 recompute the CRC, so the check that fires is the one the variant is about and
+ * not the CRC check, which tc_parse() runs first. Returns the frame length, or 0 for an unknown
+ * variant (a load error). */
+static size_t make_bad_tc(int variant, uint16_t seq, packet_buf *pb) {
+    const pus_tc_hdr h = { .ack_flags = PUS_ACK_ACCEPT | PUS_ACK_COMPLETE, .service = PUS_SERVICE_TEST,
+                           .subtype = PUS_TEST_CONNECTION_TEST, .source_id = 0 };
+    size_t n = tc_build(pb->data, seq, &h, NULL, 0);
+    if (n < TC_MIN_PACKET_LEN) { return 0; }
+    int recrc = 0;
+    switch (variant) {
+    case 1: pb->data[n - 1u] ^= 0xFFu; break;                        /* bad CRC                   */
+    case 2: n -= 1u; break;                                          /* truncated by one byte     */
+    case 3: pb->data[5] = (uint8_t) (pb->data[5] + 1u); break;       /* data_length one too large */
+    case 4: pb->data[1] = (uint8_t) (pb->data[1] + 1u); recrc = 1; break; /* wrong APID (0x066)  */
+    case 5: pb->data[CCSDS_PRI_HDR_LEN] = (uint8_t) ((pb->data[CCSDS_PRI_HDR_LEN] & 0x0Fu) | 0x10u);
+            recrc = 1; break;                                        /* PUS version 1, not PUS-C  */
+    default: return 0;
+    }
+    if (recrc) {
+        const uint16_t crc = tc_crc16(pb->data, n - TC_PEC_LEN);
+        pb->data[n - 2u] = (uint8_t) (crc >> 8);
+        pb->data[n - 1u] = (uint8_t) crc;
+    }
+    pb->len = n;
+    return n;
+}
+
 /* SIM_EV_CALL actions, run by the ground station task at their cycle. */
 static void do_inject(int id, int param) { fault_inject((fault_id_t) id, param); }
 static void do_clear(int id, int unused) { (void) unused; fault_clear((fault_id_t) id); }
@@ -126,6 +157,16 @@ int scenario_load(const char *path, uint32_t cycle_ms, scenario *s, char *err, s
                 rc = fail_at(err, err_len, path, ln, "usage: inject <FI_NAME> <param> | clear <FI_NAME>");
                 break;
             }
+            if (e->arg_a == (int) FI_BAD_TC) {
+                if (e->call != do_inject) { rc = fail_at(err, err_len, path, ln, "FI_BAD_TC is one shot: nothing to clear"); break; }
+                const int variant = e->arg_b;
+                *e = (sim_event) { .cycle = cyc, .kind = SIM_EV_UPLINK };
+                if (make_bad_tc(variant, tc_seq, &e->frame) == 0u) {
+                    rc = fail_at(err, err_len, path, ln, "FI_BAD_TC variant must be 1..5 (fault_inject.h)");
+                    break;
+                }
+                tc_seq = (uint16_t) ((tc_seq + 1u) & 0x3FFFu);
+            }
 #else
             rc = fail_at(err, err_len, path, ln, "fault injection needs a -DFSW_TEST build (SW-FI-01)");
             break;
@@ -133,17 +174,27 @@ int scenario_load(const char *path, uint32_t cycle_ms, scenario *s, char *err, s
         } else if (strcmp(cmd, "contact") == 0 && nt == 3 && (strcmp(tok[2], "on") == 0 || strcmp(tok[2], "off") == 0)) {
             e->kind = SIM_EV_CONTACT;
             e->contact = strcmp(tok[2], "on") == 0;
-        } else if (strcmp(cmd, "uplink") == 0 && nt >= 5 && nt <= 6 && strcmp(tok[2], "TC") == 0) {
+        } else if (strcmp(cmd, "uplink") == 0 && nt >= 5 && nt <= 7 && strcmp(tok[2], "TC") == 0) {
             uint32_t svc, sub, ack = PUS_ACK_ACCEPT | PUS_ACK_COMPLETE;
-            if (!parse_u32(tok[3], &svc) || !parse_u32(tok[4], &sub) || svc > 255u || sub > 255u ||
-                (nt == 6 && (strncmp(tok[5], "ack=", 4) != 0 || !parse_u32(tok[5] + 4, &ack) || ack > 0xFu))) {
-                rc = fail_at(err, err_len, path, ln, "usage: uplink TC <service> <subtype> [ack=0xN]");
+            packet_buf app = { .len = 0 }; /* optional application data, data=<hex> (Session 17) */
+            int ok = parse_u32(tok[3], &svc) && parse_u32(tok[4], &sub) && svc <= 255u && sub <= 255u;
+            for (int i = 5; ok && i < nt; ++i) {
+                if (strncmp(tok[i], "ack=", 4) == 0) {
+                    ok = parse_u32(tok[i] + 4, &ack) && ack <= 0xFu;
+                } else if (strncmp(tok[i], "data=", 5) == 0) {
+                    ok = parse_hex(tok[i] + 5, &app) && app.len <= TC_MAX_PACKET_LEN - TC_MIN_PACKET_LEN;
+                } else {
+                    ok = 0;
+                }
+            }
+            if (!ok) {
+                rc = fail_at(err, err_len, path, ln, "usage: uplink TC <service> <subtype> [ack=0xN] [data=<hex>]");
                 break;
             }
             const pus_tc_hdr h = { .ack_flags = (uint8_t) ack, .service = (uint8_t) svc,
                                    .subtype = (uint8_t) sub, .source_id = 0 };
             e->kind = SIM_EV_UPLINK;
-            e->frame.len = tc_build(e->frame.data, tc_seq, &h, NULL, 0);
+            e->frame.len = tc_build(e->frame.data, tc_seq, &h, app.len > 0u ? app.data : NULL, app.len);
             tc_seq = (uint16_t) ((tc_seq + 1u) & 0x3FFFu);
             if (e->frame.len == 0u) { rc = fail_at(err, err_len, path, ln, "tc_build failed"); break; }
         } else if (strcmp(cmd, "uplink_raw") == 0 && nt == 3) {
@@ -229,6 +280,24 @@ int harness_summary(const char *label) {
     return ok ? 0 : 1;
 }
 
+/* The application's counters at the start of each cycle (recorded by the ground station through
+ * sim_plan.on_cycle, before that cycle's events): what had happened by the end of the cycle before. */
+static app_stats s_at[HARNESS_MAX_CYCLES];
+static uint32_t  s_at_n; /* cycles recorded: 0 .. s_at_n - 1 */
+
+static void record_cycle(uint32_t cycle) {
+    if (cycle < HARNESS_MAX_CYCLES) {
+        app_get_stats(&s_at[cycle]);
+        s_at_n = cycle + 1u;
+    }
+}
+
+int harness_stats_at(uint32_t cycle, app_stats *out) {
+    if (cycle >= s_at_n || out == NULL) { return 0; }
+    *out = s_at[cycle];
+    return 1;
+}
+
 static scenario          s_scn;
 static harness_checks_fn s_fn;
 static const char       *s_label;
@@ -240,11 +309,37 @@ static void dump_downlink(void) {
     const size_t n = harness_downlink(v, SIM_CAPTURE_MAX);
     printf("downlink log: %zu packet(s)\n", n);
     for (size_t i = 0; i < n; ++i) {
+        if (v[i].data == NULL) { /* too short to carry a PUS header, e.g. a CCSDS idle packet (APID 2047) */
+            printf("  [%2zu] cycle %2u  no PUS header, %zu bytes  raw:", i, (unsigned) v[i].cycle, v[i].len);
+            for (size_t k = 0; k < v[i].len && k < 18u; ++k) { printf(" %02X", v[i].raw[k]); }
+            printf("\n");
+            continue;
+        }
         printf("  [%2zu] cycle %2u  APID %3u  seq %3u  TM[%u,%u]  %zu bytes  data:", i, (unsigned) v[i].cycle,
                (unsigned) v[i].apid, (unsigned) v[i].seq, (unsigned) v[i].service, (unsigned) v[i].subtype, v[i].len);
         for (size_t k = 0; k < v[i].data_len && k < 18u; ++k) { printf(" %02X", v[i].data[k]); }
         printf("\n");
     }
+}
+
+/* SW-FI-02 evidence (Session 17): with HARNESS_CAPTURE_OUT set, the whole capture log is written to
+ * that file, each packet as cycle u32 | length u16 | bytes (big endian), so two builds of the same
+ * scenario can be compared byte for byte (test_fi_back_to_back.c). */
+static void write_capture(void) {
+    const char *path = getenv("HARNESS_CAPTURE_OUT");
+    if (path == NULL || *path == '\0') { return; }
+    FILE *f = fopen(path, "wb");
+    if (f == NULL) { harness_check(0, "HARNESS_CAPTURE_OUT cannot be opened", __FILE__, __LINE__); return; }
+    const size_t n = sim_capture_count();
+    for (size_t i = 0; i < n; ++i) {
+        sim_capture_entry e;
+        if (!sim_capture_get(i, &e)) { break; }
+        const uint8_t hdr[6] = { (uint8_t) (e.cycle >> 24), (uint8_t) (e.cycle >> 16), (uint8_t) (e.cycle >> 8),
+                                 (uint8_t) e.cycle, (uint8_t) (e.pkt.len >> 8), (uint8_t) e.pkt.len };
+        harness_check(fwrite(hdr, 1, sizeof(hdr), f) == sizeof(hdr) && fwrite(e.pkt.data, 1, e.pkt.len, f) == e.pkt.len,
+                      "capture written", __FILE__, __LINE__);
+    }
+    harness_check(fclose(f) == 0, "capture file closed", __FILE__, __LINE__);
 }
 
 static void vTestControl(void *pv) {
@@ -260,8 +355,14 @@ static void vTestControl(void *pv) {
     } else {
         vTaskDelay(pdMS_TO_TICKS(2u * cyc)); /* settle: let in-flight packets reach the ground */
         dump_downlink();
+        write_capture();
         s_fn(&s_scn);
         harness_check(sim_capture_lost() == 0u, "sim_capture_lost() == 0", __FILE__, __LINE__);
+        /* SW-RT-02 in every scenario: shared state was only touched with xObdhMutex held (app.c). */
+        app_stats st;
+        app_get_stats(&st);
+        harness_check(st.lock_checks > 0u && st.lock_violations == 0u,
+                      "SW-RT-02: lock_checks > 0 && lock_violations == 0", __FILE__, __LINE__);
     }
     (void) harness_summary(s_label);
     vTaskEndScheduler();
@@ -279,6 +380,11 @@ int harness_run(const char *label, const char *path, harness_checks_fn checks) {
         printf("%s FAIL: %s\n", label, err);
         return 1;
     }
+    if (s_scn.plan.end_cycle + 3u > HARNESS_MAX_CYCLES) {
+        printf("%s FAIL: script longer than HARNESS_MAX_CYCLES\n", label);
+        return 1;
+    }
+    s_scn.plan.on_cycle = record_cycle;
     const app_config cfg = { .radio_tx = sim_radio_tx, .radio_user = NULL, .in_contact = 0,
                              .cycle_ms = HARNESS_CYCLE_MS };
     if (sim_link_init() != pdPASS || app_create(&cfg) != pdPASS || sim_start(&s_scn.plan) != pdPASS ||
