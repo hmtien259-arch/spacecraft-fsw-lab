@@ -9,10 +9,16 @@
  * and TC[3,1] are unrelated commands. */
 typedef int (*cmd_handler)(uplink_ctx *ctx, const uint8_t *app, size_t app_len, tm_out *out);
 
+/* Argument check, run by dispatch() BEFORE anything executes: a known command with wrong data is
+ * rejected at acceptance (TM[1,2], VFAIL_BAD_APP_DATA), never half run. NULL = any data of the
+ * right length is valid. */
+typedef int (*cmd_args_ok)(const uint8_t *app, size_t app_len);
+
 typedef struct {
     uint8_t     service;
     uint8_t     subtype;
     size_t      app_len;   /* exact application-data length this command takes */
+    cmd_args_ok args_ok;
     cmd_handler handler;
 } cmd_entry;
 
@@ -46,9 +52,48 @@ static int handle_exit_safe(uplink_ctx *ctx, const uint8_t *app, size_t app_len,
     return ctx->exit_safe_hook(ctx->hook_user) ? VFAIL_NONE : VFAIL_EXEC_ERROR;
 }
 
+/* TC[131,1] clear one packet store (SW-OB-06). The store lives in the OBDH, reached through a hook
+ * as for TC[130,1]. */
+static int store_id_ok(const uint8_t *app, size_t app_len) {
+    return app_len == 1u && (app[0] == CMD_STORE_ID_HK || app[0] == CMD_STORE_ID_EVENT);
+}
+
+static int handle_store_clear(uplink_ctx *ctx, const uint8_t *app, size_t app_len, tm_out *out) {
+    (void) app_len;
+    (void) out;
+    if (ctx->store_clear_hook == NULL) { return VFAIL_EXEC_ERROR; }
+    (void) ctx->store_clear_hook(ctx->store_user, app[0]);
+    return VFAIL_NONE;
+}
+
+/* TC[131,2] report store status -> TM[131,3] (SW-OB-06): fill levels and cumulative losses, on
+ * demand, between the periodic OBDH housekeeping reports. */
+static int handle_store_report(uplink_ctx *ctx, const uint8_t *app, size_t app_len, tm_out *out) {
+    (void) app;
+    (void) app_len;
+    if (ctx->store_status_hook == NULL || out->count >= UPLINK_MAX_TM_PER_TC) { return VFAIL_EXEC_ERROR; }
+    uint8_t status[CMD_STORE_STATUS_LEN];
+    ctx->store_status_hook(ctx->store_user, status);
+    size_t n = build_service_report(out->pkt[out->count], UPLINK_MAX_TM_LEN, CCSDS_APID_CMD, &ctx->tm_seq,
+                                    CMD_SERVICE_STORE_CTRL, CMD_STORE_STATUS_REPORT, status, sizeof(status));
+    return tm_out_add(out, n) ? VFAIL_NONE : VFAIL_EXEC_ERROR;
+}
+
+/* TC[132,1] set onboard time (SW-OB-07): time correlation from the ground. */
+static int handle_time_set(uplink_ctx *ctx, const uint8_t *app, size_t app_len, tm_out *out) {
+    (void) app_len;
+    (void) out;
+    if (ctx->time_set_hook == NULL) { return VFAIL_EXEC_ERROR; }
+    ctx->time_set_hook(((uint32_t) app[0] << 24) | ((uint32_t) app[1] << 16) | ((uint32_t) app[2] << 8) | app[3]);
+    return VFAIL_NONE;
+}
+
 static const cmd_entry cmd_table[] = {
-    { PUS_SERVICE_TEST,       PUS_TEST_CONNECTION_TEST, 0u, handle_connection_test },
-    { CMD_SERVICE_FDIR_CTRL,  CMD_EXIT_SAFE_MODE,       0u, handle_exit_safe },
+    { PUS_SERVICE_TEST,       PUS_TEST_CONNECTION_TEST, 0u, NULL,        handle_connection_test },
+    { CMD_SERVICE_FDIR_CTRL,  CMD_EXIT_SAFE_MODE,       0u, NULL,        handle_exit_safe },
+    { CMD_SERVICE_STORE_CTRL, CMD_STORE_CLEAR,          1u, store_id_ok, handle_store_clear },
+    { CMD_SERVICE_STORE_CTRL, CMD_STORE_REPORT,         0u, NULL,        handle_store_report },
+    { CMD_SERVICE_TIME_CTRL,  CMD_TIME_SET,             4u, NULL,        handle_time_set },
 };
 
 static const cmd_entry *cmd_find(uint8_t service, uint8_t subtype) {
@@ -61,11 +106,11 @@ static const cmd_entry *cmd_find(uint8_t service, uint8_t subtype) {
 }
 
 int dispatch(const pus_tc_hdr *tc, const uint8_t *app, size_t app_len) {
-    (void) app;
     if (tc == NULL) { return CMD_UNKNOWN; }
     const cmd_entry *e = cmd_find(tc->service, tc->subtype);
     if (e == NULL) { return CMD_UNKNOWN; }   /* reject cleanly, never crash */
     if (app_len != e->app_len) { return CMD_BAD_ARGS; }
+    if (e->args_ok != NULL && (app == NULL || !e->args_ok(app, app_len))) { return CMD_BAD_ARGS; }
     return CMD_OK;
 }
 
@@ -104,6 +149,10 @@ void uplink_init(uplink_ctx *ctx) {
     ctx->executed = ctx->conn_tests = 0;
     ctx->exit_safe_hook = NULL;
     ctx->hook_user = NULL;
+    ctx->store_clear_hook = NULL;
+    ctx->store_status_hook = NULL;
+    ctx->store_user = NULL;
+    ctx->time_set_hook = NULL;
 }
 
 int uplink_handle_tc(uplink_ctx *ctx, const uint8_t *buf, size_t len, tm_out *out) {

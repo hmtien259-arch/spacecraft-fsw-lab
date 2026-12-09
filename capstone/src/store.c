@@ -31,6 +31,15 @@ int store_put_at(packet_store *s, const uint8_t *pkt, size_t n, uint32_t stamp) 
     return result;
 }
 
+unsigned store_clear(packet_store *s) {
+    if (s == NULL) { return 0u; }
+    const unsigned n = s->count;
+    s->head = 0u;
+    s->tail = 0u;
+    s->count = 0u;
+    return n;
+}
+
 int store_put(packet_store *s, const uint8_t *pkt, size_t n) {
     return store_put_at(s, pkt, n, 0u);
 }

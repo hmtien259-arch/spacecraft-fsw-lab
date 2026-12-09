@@ -48,6 +48,11 @@ int store_put(packet_store *s, const uint8_t *pkt, size_t n);
 /* As store_put(), recording `stamp` (onboard time) with the packet. */
 int store_put_at(packet_store *s, const uint8_t *pkt, size_t n, uint32_t stamp);
 
+/* Empties the store on purpose (ground command TC[131,1], SW-OB-06) and returns how many packets it
+ * held. `dropped` is NOT changed: it counts losses, and a deliberate clear is not a loss, so the
+ * cumulative count the ground relies on (SW-OB-04) survives a clear as it survives a drain. */
+unsigned store_clear(packet_store *s);
+
 /* FIFO drain: copies the oldest packet into `out` (room for MAX_PKT bytes),
  * sets *n to its length, removes it, and returns 1. Returns 0 when empty
  * (outputs untouched). */

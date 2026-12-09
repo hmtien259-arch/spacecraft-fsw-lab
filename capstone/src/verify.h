@@ -69,4 +69,10 @@ size_t build_verification(uint8_t *out, uint16_t tm_apid, uint16_t *tm_seq,
  * for TEST_REPORT_LEN bytes. Same *tm_seq contract as above. */
 size_t build_conn_test_report(uint8_t *out, uint16_t tm_apid, uint16_t *tm_seq);
 
+/* Any other TM report sent in answer to a command (Session 17: TM[131,3] store status): headers +
+ * `data_len` octets of `data`. Returns the packet length, or 0 (nothing written, *tm_seq untouched)
+ * if it does not fit in `cap` or an argument is NULL. Same *tm_seq contract as above. */
+size_t build_service_report(uint8_t *out, size_t cap, uint16_t tm_apid, uint16_t *tm_seq,
+                            uint8_t service, uint8_t subtype, const uint8_t *data, size_t data_len);
+
 #endif /* VERIFY_H */

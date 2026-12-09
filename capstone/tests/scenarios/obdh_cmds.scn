@@ -1,0 +1,18 @@
+# OBDH commands (SW-OB-06 store clear and status report, SW-OB-07 time set), Session 17.
+# Not a frozen scenario: an integration test through the same application and harness.
+# Out of contact until cycle 10, so housekeeping accumulates in the HK store. (The simulated link
+# delivers telecommands whatever the downlink contact flag says, and command reports always go to
+# the downlink: the obdh.c routing rule "the ground just spoke to us".)
+0   contact     off
+# fill report: HK of cycles 0-3 and OBDH HK 0 are stored (the command runs before cycle 4's HK)
+4   uplink      TC 131 2 ack=0x9
+# clear the HK store (6 packets by now): a deliberate clear, not a loss
+5   uplink      TC 131 1 ack=0x9 data=00
+# fill report again: only what was stored since (HK of cycle 5, OBDH HK 1)
+6   uplink      TC 131 2 ack=0x9
+# a store id that does not exist: rejected at acceptance, nothing cleared
+7   uplink      TC 131 1 ack=0x9 data=07
+# time correlation: onboard time := 10 000 000 ticks
+8   uplink      TC 132 1 ack=0x9 data=00989680
+10  contact     on
+12  end

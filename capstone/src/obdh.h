@@ -69,6 +69,8 @@ typedef struct {
     uint32_t         n_drop_malformed; /* unreadable / length-inconsistent      */
 } obdh_ctx;
 
+/* Also wires the uplink's store commands to this OBDH's stores (TC[131,1] clear, TC[131,2] status
+ * report, SW-OB-06, Session 17). */
 void obdh_init(obdh_ctx *c, obdh_downlink_fn downlink, void *user, int in_contact);
 
 /* Advances the onboard clock by one tick. Packets are stamped with it where
