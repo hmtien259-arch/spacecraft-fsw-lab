@@ -1,0 +1,241 @@
+# SCN-01 run log - evidence for capstone/report/report.md section 6
+# script:    capstone/tests/scenarios/SCN-01.scn   checks: capstone/tests/test_scn01.c
+# produced:  HARNESS_VERBOSE=1 build/capstone/test/test_scn01   (tools/collect_evidence.sh)
+# code:      commit 26b0ef8, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, FreeRTOS POSIX port
+# reading:   'downlink log' = what the simulated ground received, in arrival order; 'raw:' = the
+#            whole packet; '  ok  <function> (n checks)' = one frozen pass condition
+#            (capstone/scenarios.md) and how many assertions it made, each listed under it.
+
+downlink log: 28 packet(s)
+  [ 0] cycle  0  APID 100  seq   0  TM[3,25]  29 bytes  data: 00 00 00 00 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 00 00 16 20 03 19 00 00 00 00 00 00 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 1] cycle  0  APID 103  seq   0  TM[3,25]  25 bytes  data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 00 00 12 20 03 19 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [ 2] cycle  1  APID 100  seq   1  TM[3,25]  29 bytes  data: 00 00 00 14 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 01 00 16 20 03 19 00 01 00 00 00 14 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 3] cycle  2  APID 100  seq   2  TM[3,25]  29 bytes  data: 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 02 00 16 20 03 19 00 02 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 4] cycle  3  APID 100  seq   3  TM[3,25]  29 bytes  data: 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 03 00 16 20 03 19 00 03 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 5] cycle  4  APID 100  seq   4  TM[3,25]  29 bytes  data: 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 04 00 16 20 03 19 00 04 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 6] cycle 15  APID 100  seq   5  TM[3,25]  29 bytes  data: 00 00 00 64 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 05 00 16 20 03 19 00 05 00 00 00 64 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 7] cycle 15  APID 103  seq   1  TM[3,25]  25 bytes  data: 01 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 01 00 12 20 03 19 00 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [ 8] cycle 15  APID 100  seq   6  TM[3,25]  29 bytes  data: 00 00 00 78 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 06 00 16 20 03 19 00 06 00 00 00 78 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 9] cycle 15  APID 100  seq   7  TM[3,25]  29 bytes  data: 00 00 00 8C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 07 00 16 20 03 19 00 07 00 00 00 8C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [10] cycle 15  APID 100  seq   8  TM[3,25]  29 bytes  data: 00 00 00 A0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 08 00 16 20 03 19 00 08 00 00 00 A0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [11] cycle 15  APID 100  seq   9  TM[3,25]  29 bytes  data: 00 00 00 B4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 09 00 16 20 03 19 00 09 00 00 00 B4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [12] cycle 15  APID 100  seq  10  TM[3,25]  29 bytes  data: 00 00 00 C8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 0A 00 16 20 03 19 00 0A 00 00 00 C8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [13] cycle 15  APID 103  seq   2  TM[3,25]  25 bytes  data: 07 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 02 00 12 20 03 19 00 02 07 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [14] cycle 15  APID 100  seq  11  TM[3,25]  29 bytes  data: 00 00 00 DC 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 0B 00 16 20 03 19 00 0B 00 00 00 DC 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [15] cycle 15  APID 100  seq  12  TM[3,25]  29 bytes  data: 00 00 00 F0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 0C 00 16 20 03 19 00 0C 00 00 00 F0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [16] cycle 15  APID 100  seq  13  TM[3,25]  29 bytes  data: 00 00 01 04 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 0D 00 16 20 03 19 00 0D 00 00 01 04 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [17] cycle 15  APID 100  seq  14  TM[3,25]  29 bytes  data: 00 00 01 18 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 0E 00 16 20 03 19 00 0E 00 00 01 18 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [18] cycle 15  APID 100  seq  15  TM[3,25]  29 bytes  data: 00 00 01 2C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 0F 00 16 20 03 19 00 0F 00 00 01 2C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [19] cycle 15  APID 103  seq   3  TM[3,25]  25 bytes  data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 03 00 12 20 03 19 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [20] cycle 16  APID 100  seq  16  TM[3,25]  29 bytes  data: 00 00 01 40 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 10 00 16 20 03 19 00 10 00 00 01 40 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [21] cycle 17  APID 100  seq  17  TM[3,25]  29 bytes  data: 00 00 01 54 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 11 00 16 20 03 19 00 11 00 00 01 54 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [22] cycle 18  APID 100  seq  18  TM[3,25]  29 bytes  data: 00 00 01 68 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 12 00 16 20 03 19 00 12 00 00 01 68 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [23] cycle 19  APID 100  seq  19  TM[3,25]  29 bytes  data: 00 00 01 7C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 13 00 16 20 03 19 00 13 00 00 01 7C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [24] cycle 20  APID 100  seq  20  TM[3,25]  29 bytes  data: 00 00 01 90 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 14 00 16 20 03 19 00 14 00 00 01 90 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [25] cycle 20  APID 103  seq   4  TM[3,25]  25 bytes  data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 04 00 12 20 03 19 00 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [26] cycle 20  APID 100  seq  21  TM[3,25]  29 bytes  data: 00 00 01 A4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 15 00 16 20 03 19 00 15 00 00 01 A4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [27] cycle 20  APID 100  seq  22  TM[3,25]  29 bytes  data: 00 00 01 B8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 16 00 16 20 03 19 00 16 00 00 01 B8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+uplink log: the scripted frames, as sent
+         capstone/tests/test_scn01.c:54: s_hk_malformed == 0u
+         capstone/tests/test_scn01.c:55: s_nhk == s->plan.end_cycle + 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:59: in_k == 1u
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:62: s_hk[i].v.service == PUS_SERVICE_HOUSEKEEPING && s_hk[i].v.subtype == PUS_HK_SUBTYPE
+         capstone/tests/test_scn01.c:63: s_hk[i].v.len == HK_TM_LEN
+         capstone/tests/test_scn01.c:67: st.uplink_frames == 0u && st.tc_accepted == 0u && st.tc_rejected == 0u
+         capstone/tests/test_scn01.c:68: st.hk_no_sample == 0u
+  ok   test_scn01_hk_per_cycle (67 checks)
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+         capstone/tests/test_scn01.c:75: s_hk[i].v.seq == i
+  ok   test_scn01_seq_no_gap (21 checks)
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:87: s_hk[i].v.cycle >= SCN01_AOS_CYCLE
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:90: s_hk[i].v.cycle == pc
+         capstone/tests/test_scn01.c:93: stored == SCN01_AOS_CYCLE - SCN01_LOS_CYCLE
+  ok   test_scn01_stored_not_live (22 checks)
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:107: pc == prev_pc + 1u
+         capstone/tests/test_scn01.c:114: have_prev && first_live != SIZE_MAX
+         capstone/tests/test_scn01.c:115: last_stored < first_live
+  ok   test_store_forward_order (11 checks)
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:123: s_hk[i].stamp > s_hk[i - 1u].stamp
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+         capstone/tests/test_scn01.c:126: s_hk[i].stamp < SCN01_AOS_CYCLE * cyc
+  ok   test_scn01_stamp_at_production (30 checks)
+         capstone/tests/test_scn01.c:136: tm_select_apid(s_dl, s_n, APID_EVENT, v, SIM_CAPTURE_MAX) == 0u
+         capstone/tests/test_scn01.c:138: nobdh >= 4u
+         capstone/tests/test_scn01.c:140: v[i].data_len == OBDH_HK_PAYLOAD_LEN
+         capstone/tests/test_scn01.c:144: hk_dropped == 0u
+         capstone/tests/test_scn01.c:140: v[i].data_len == OBDH_HK_PAYLOAD_LEN
+         capstone/tests/test_scn01.c:144: hk_dropped == 0u
+         capstone/tests/test_scn01.c:140: v[i].data_len == OBDH_HK_PAYLOAD_LEN
+         capstone/tests/test_scn01.c:144: hk_dropped == 0u
+         capstone/tests/test_scn01.c:140: v[i].data_len == OBDH_HK_PAYLOAD_LEN
+         capstone/tests/test_scn01.c:144: hk_dropped == 0u
+         capstone/tests/test_scn01.c:140: v[i].data_len == OBDH_HK_PAYLOAD_LEN
+         capstone/tests/test_scn01.c:144: hk_dropped == 0u
+         capstone/tests/test_scn01.c:148: st.hk_store_dropped == 0u && st.downlink_lost == 0u
+         capstone/tests/test_scn01.c:149: st.obdh_drop_unknown == 0u && st.obdh_drop_malformed == 0u
+  ok   test_scn01_no_loss (14 checks)
+         capstone/tests/harness.c:413: sim_capture_lost() == 0
+         capstone/tests/harness.c:418: SW-RT-02: lock_checks > 0 && lock_violations == 0
+  ok   harness (2 checks)
+SCN-01 PASS (167 checks passed)

@@ -3,8 +3,8 @@
 **Mini Flight Software Stack: an integrated, fault-injection-verified FreeRTOS flight software
 stack.** Written alongside the code, not at the end: each Session 14+ pull request that adds a
 scenario also adds its evidence to section 6 and its row to the traceability appendix. The
-report will be `capstone/report/report.md`. Section titles below are checked by
-`tools/capstone_gates.sh report`.
+report is `capstone/report/report.md` (complete in Session 18). Section titles below, and the same
+sections in the report, are checked by `tools/capstone_gates.sh report`.
 
 ## 1. Introduction and mission context
 

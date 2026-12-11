@@ -309,11 +309,27 @@ gate_report() {
              "Scenario results" "Limitations" "Conclusion" "Appendices"; do
         grep -qiE "^#+ .*$s" "$o" || fail "$o: no section heading containing '$s'"
     done
-    # Once the report itself exists it must at least not be empty; building it (if a toolchain is
-    # chosen) is added to this gate when the report is.
-    s=capstone/report/report.md
-    [ ! -e "$s" ] || [ -s "$s" ] || fail "$s is empty"
     echo "   ok: report outline present with all sections"
+    # Session 18: the report itself. Same eight sections and the appendices; every evidence file it
+    # points to exists; the evidence set is complete and every scenario log shows its PASS line.
+    s=capstone/report/report.md
+    [ -e "$s" ] || { echo "   (no $s yet)"; return 0; }
+    [ -s "$s" ] || fail "$s is empty"
+    local sec
+    for sec in "1. Introduction" "2. System overview" "3. Requirements" "4. Design" "5. Verification and validation" \
+               "6. Scenario results" "7. Limitations" "8. Conclusion" "Appendices"; do
+        grep -qE "^## $(sed 's/\./\\./g' <<<"$sec")" "$s" || fail "$s: no '## $sec' section"
+    done
+    local ev=capstone/report/evidence f n
+    for f in $(grep -oE 'evidence/[A-Za-z0-9_.-]+\.(log|md)' "$s" | sed 's#^evidence/##' | sort -u); do
+        [ -f "$ev/$f" ] || fail "$s points to $ev/$f, which does not exist"
+    done
+    for n in 01 02 03 04 05 06; do
+        [ -f "$ev/scn$n.log" ] || fail "$ev/scn$n.log missing (bash tools/collect_evidence.sh)"
+        grep -q "^SCN-$n PASS" "$ev/scn$n.log" || fail "$ev/scn$n.log has no 'SCN-$n PASS' line"
+    done
+    for f in coverage.md packets.md ci.md; do [ -s "$ev/$f" ] || fail "$ev/$f missing or empty"; done
+    echo "   ok: report has all sections; evidence complete (6 scenario logs PASS, coverage, packets, CI)"
 }
 
 case "${1:-all}" in

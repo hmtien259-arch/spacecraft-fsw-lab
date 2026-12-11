@@ -1,0 +1,266 @@
+# SCN-03 run log - evidence for capstone/report/report.md section 6
+# script:    capstone/tests/scenarios/SCN-03.scn   checks: capstone/tests/test_scn03.c
+# produced:  HARNESS_VERBOSE=1 build/capstone/test/test_scn03   (tools/collect_evidence.sh)
+# code:      commit 26b0ef8, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, FreeRTOS POSIX port
+# reading:   'downlink log' = what the simulated ground received, in arrival order; 'raw:' = the
+#            whole packet; '  ok  <function> (n checks)' = one frozen pass condition
+#            (capstone/scenarios.md) and how many assertions it made, each listed under it.
+
+downlink log: 44 packet(s)
+  [ 0] cycle 15  APID 102  seq   0  TM[5,3]  23 bytes  data: 00 00 00 78 10 02 01 00 02 01 00 00
+       raw: 08 66 C0 00 00 10 20 05 03 00 00 00 00 00 78 10 02 01 00 02 01 00 00
+  [ 1] cycle 15  APID 102  seq   1  TM[5,1]  23 bytes  data: 00 00 00 8C 10 03 01 01 02 01 00 01
+       raw: 08 66 C0 01 00 10 20 05 01 00 01 00 00 00 8C 10 03 01 01 02 01 00 01
+  [ 2] cycle 15  APID 102  seq   2  TM[5,1]  23 bytes  data: 00 00 00 A0 10 03 01 02 02 01 00 02
+       raw: 08 66 C0 02 00 10 20 05 01 00 02 00 00 00 A0 10 03 01 02 02 01 00 02
+  [ 3] cycle 15  APID 102  seq   3  TM[5,1]  23 bytes  data: 00 00 00 B4 10 03 01 03 02 01 00 03
+       raw: 08 66 C0 03 00 10 20 05 01 00 03 00 00 00 B4 10 03 01 03 02 01 00 03
+  [ 4] cycle 15  APID 102  seq   4  TM[5,4]  23 bytes  data: 00 00 00 C8 10 05 02 03 02 01 00 00
+       raw: 08 66 C0 04 00 10 20 05 04 00 04 00 00 00 C8 10 05 02 03 02 01 00 00
+  [ 5] cycle 15  APID 100  seq   1  TM[3,25]  29 bytes  data: 00 00 00 14 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 01 00 16 20 03 19 00 01 00 00 00 14 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 6] cycle 15  APID 100  seq   2  TM[3,25]  29 bytes  data: 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 02 00 16 20 03 19 00 02 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 7] cycle 15  APID 100  seq   3  TM[3,25]  29 bytes  data: 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 03 00 16 20 03 19 00 03 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 8] cycle 15  APID 100  seq   4  TM[3,25]  29 bytes  data: 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 04 00 16 20 03 19 00 04 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 9] cycle 15  APID 100  seq   5  TM[3,25]  29 bytes  data: 00 00 00 64 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 05 00 16 20 03 19 00 05 00 00 00 64 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+  [10] cycle 15  APID 103  seq   1  TM[3,25]  25 bytes  data: 07 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 01 00 12 20 03 19 00 01 07 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [11] cycle 15  APID 100  seq   6  TM[3,25]  29 bytes  data: 00 00 00 78 40 B0 00 00 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 06 00 16 20 03 19 00 06 00 00 00 78 40 B0 00 00 50 41 A8 00 00 41 88 00 00 01
+  [12] cycle 15  APID 100  seq   7  TM[3,25]  29 bytes  data: 00 00 00 8C 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 07 00 16 20 03 19 00 07 00 00 00 8C 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+  [13] cycle 15  APID 100  seq   8  TM[3,25]  29 bytes  data: 00 00 00 A0 40 B0 00 00 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 08 00 16 20 03 19 00 08 00 00 00 A0 40 B0 00 00 50 41 A8 00 00 41 88 00 00 01
+  [14] cycle 15  APID 100  seq   9  TM[3,25]  29 bytes  data: 00 00 00 B4 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 09 00 16 20 03 19 00 09 00 00 00 B4 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+  [15] cycle 15  APID 100  seq  10  TM[3,25]  29 bytes  data: 00 00 00 C8 40 B0 00 00 50 41 A8 00 00 41 88 00 00 02
+       raw: 08 64 C0 0A 00 16 20 03 19 00 0A 00 00 00 C8 40 B0 00 00 50 41 A8 00 00 41 88 00 00 02
+  [16] cycle 15  APID 103  seq   2  TM[3,25]  25 bytes  data: 0D 05 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 02 00 12 20 03 19 00 02 0D 05 00 00 00 00 00 00 00 00 00 00 00 00
+  [17] cycle 15  APID 100  seq  11  TM[3,25]  29 bytes  data: 00 00 00 DC 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 02
+       raw: 08 64 C0 0B 00 16 20 03 19 00 0B 00 00 00 DC 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 02
+  [18] cycle 15  APID 100  seq  12  TM[3,25]  29 bytes  data: 00 00 00 F0 40 B0 00 00 50 41 A8 00 00 41 88 00 00 02
+       raw: 08 64 C0 0C 00 16 20 03 19 00 0C 00 00 00 F0 40 B0 00 00 50 41 A8 00 00 41 88 00 00 02
+  [19] cycle 15  APID 100  seq  13  TM[3,25]  29 bytes  data: 00 00 01 04 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 02
+       raw: 08 64 C0 0D 00 16 20 03 19 00 0D 00 00 01 04 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 02
+  [20] cycle 15  APID 100  seq  14  TM[3,25]  29 bytes  data: 00 00 01 18 40 B0 00 00 50 41 A8 00 00 41 88 00 00 02
+       raw: 08 64 C0 0E 00 16 20 03 19 00 0E 00 00 01 18 40 B0 00 00 50 41 A8 00 00 41 88 00 00 02
+  [21] cycle 15  APID 100  seq  15  TM[3,25]  29 bytes  data: 00 00 01 2C 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 02
+       raw: 08 64 C0 0F 00 16 20 03 19 00 0F 00 00 01 2C 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 02
+  [22] cycle 15  APID 103  seq   3  TM[3,25]  25 bytes  data: 00 00 00 00 00 02 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 03 00 12 20 03 19 00 03 00 00 00 00 00 02 00 00 00 00 00 00 00 00
+  [23] cycle 16  APID 102  seq   5  TM[5,1]  23 bytes  data: 00 00 01 40 10 06 00 00 02 01 00 00
+       raw: 08 66 C0 05 00 10 20 05 01 00 05 00 00 01 40 10 06 00 00 02 01 00 00
+  [24] cycle 16  APID 101  seq   0  TM[1,1]  15 bytes  data: 18 65 C1 A5
+       raw: 08 65 C0 00 00 08 20 01 01 00 00 18 65 C1 A5
+  [25] cycle 16  APID 101  seq   1  TM[1,7]  15 bytes  data: 18 65 C1 A5
+       raw: 08 65 C0 01 00 08 20 01 07 00 01 18 65 C1 A5
+  [26] cycle 16  APID 100  seq  16  TM[3,25]  29 bytes  data: 00 00 01 40 40 B0 00 00 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 10 00 16 20 03 19 00 10 00 00 01 40 40 B0 00 00 50 41 A8 00 00 41 88 00 00 01
+  [27] cycle 17  APID 100  seq  17  TM[3,25]  29 bytes  data: 00 00 01 54 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 11 00 16 20 03 19 00 11 00 00 01 54 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+  [28] cycle 18  APID 102  seq   6  TM[5,3]  23 bytes  data: 00 00 01 68 10 02 01 00 02 01 00 00
+       raw: 08 66 C0 06 00 10 20 05 03 00 06 00 00 01 68 10 02 01 00 02 01 00 00
+  [29] cycle 18  APID 100  seq  18  TM[3,25]  29 bytes  data: 00 00 01 68 40 B0 00 00 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 12 00 16 20 03 19 00 12 00 00 01 68 40 B0 00 00 50 41 A8 00 00 41 88 00 00 01
+  [30] cycle 19  APID 102  seq   7  TM[5,1]  23 bytes  data: 00 00 01 7C 10 03 01 01 02 01 00 01
+       raw: 08 66 C0 07 00 10 20 05 01 00 07 00 00 01 7C 10 03 01 01 02 01 00 01
+  [31] cycle 19  APID 100  seq  19  TM[3,25]  29 bytes  data: 00 00 01 7C 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 13 00 16 20 03 19 00 13 00 00 01 7C 40 B0 00 00 50 41 B0 00 00 41 8C 00 00 01
+  [32] cycle 20  APID 102  seq   8  TM[5,2]  23 bytes  data: 00 00 01 90 10 04 00 01 00 01 00 00
+       raw: 08 66 C0 08 00 10 20 05 02 00 08 00 00 01 90 10 04 00 01 00 01 00 00
+  [33] cycle 20  APID 100  seq  20  TM[3,25]  29 bytes  data: 00 00 01 90 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 14 00 16 20 03 19 00 14 00 00 01 90 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [34] cycle 20  APID 103  seq   4  TM[3,25]  25 bytes  data: 00 00 00 00 00 02 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 04 00 12 20 03 19 00 04 00 00 00 00 00 02 00 00 00 00 00 00 00 00
+  [35] cycle 21  APID 100  seq  21  TM[3,25]  29 bytes  data: 00 00 01 A4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 15 00 16 20 03 19 00 15 00 00 01 A4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [36] cycle 22  APID 100  seq  22  TM[3,25]  29 bytes  data: 00 00 01 B8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 16 00 16 20 03 19 00 16 00 00 01 B8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [37] cycle 23  APID 100  seq  23  TM[3,25]  29 bytes  data: 00 00 01 CC 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 17 00 16 20 03 19 00 17 00 00 01 CC 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [38] cycle 24  APID 100  seq  24  TM[3,25]  29 bytes  data: 00 00 01 E0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 18 00 16 20 03 19 00 18 00 00 01 E0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [39] cycle 25  APID 100  seq  25  TM[3,25]  29 bytes  data: 00 00 01 F4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 19 00 16 20 03 19 00 19 00 00 01 F4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [40] cycle 25  APID 103  seq   5  TM[3,25]  25 bytes  data: 00 00 00 00 00 02 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 05 00 12 20 03 19 00 05 00 00 00 00 00 02 00 00 00 00 00 00 00 00
+  [41] cycle 26  APID 100  seq  26  TM[3,25]  29 bytes  data: 00 00 02 08 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 1A 00 16 20 03 19 00 1A 00 00 02 08 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [42] cycle 26  APID 100  seq  27  TM[3,25]  29 bytes  data: 00 00 02 1C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 1B 00 16 20 03 19 00 1B 00 00 02 1C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [43] cycle 26  APID 100  seq  28  TM[3,25]  29 bytes  data: 00 00 02 30 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 1C 00 16 20 03 19 00 1C 00 00 02 30 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+uplink log: the scripted frames, as sent
+  cycle 16  13 bytes  raw: 18 65 C1 A5 00 06 29 82 01 00 00 45 8D
+         capstone/tests/test_scn03.c:97: s_ev_malformed == 0u
+         capstone/tests/test_scn03.c:98: s_nev == N_WANT
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+         capstone/tests/test_scn03.c:102: e->cycle == w->cycle && e->id == w->id
+         capstone/tests/test_scn03.c:103: e->v.subtype == w->subtype && e->state == w->state
+         capstone/tests/test_scn03.c:104: e->attempts == w->attempts && e->action == w->action
+         capstone/tests/test_scn03.c:105: e->src == FDIR_SRC_POWER && e->task == 0u
+         capstone/tests/test_scn03.c:106: e->v.seq == i
+  ok   test_scn03_event_sequence (47 checks)
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:114: s_ev[i].cycle != SCN03_INJECT
+         capstone/tests/test_scn03.c:115: s_nev > 0u && s_ev[0].id == EVT_FAULT && s_ev[0].cycle == SCN03_INJECT + 1u
+         capstone/tests/test_scn03.c:118: st.fdir_filtered == 2u
+         capstone/tests/test_scn03.c:119: st.fdir_faults == 2u
+  ok   test_scn03_persistence (12 checks)
+         capstone/tests/test_scn03.c:130: k < 3u
+         capstone/tests/test_scn03.c:131: s_ev[i].action == rung[k] && s_ev[i].cycle == SCN03_INJECT + 2u + k
+         capstone/tests/test_scn03.c:130: k < 3u
+         capstone/tests/test_scn03.c:131: s_ev[i].action == rung[k] && s_ev[i].cycle == SCN03_INJECT + 2u + k
+         capstone/tests/test_scn03.c:130: k < 3u
+         capstone/tests/test_scn03.c:131: s_ev[i].action == rung[k] && s_ev[i].cycle == SCN03_INJECT + 2u + k
+         capstone/tests/test_scn03.c:134: k == 3u
+  ok   test_scn03_recovery_ladder (7 checks)
+         capstone/tests/test_scn03.c:145: safe != SIZE_MAX
+         capstone/tests/test_scn03.c:147: s_ev[safe].cycle == SCN03_INJECT + 5u && s_ev[safe].v.subtype == 4u && s_ev[safe].attempts == 3u
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:152: s_hk[i].mode == MODE_SAFE
+         capstone/tests/test_scn03.c:152: s_hk[i].mode == MODE_SAFE
+         capstone/tests/test_scn03.c:152: s_hk[i].mode == MODE_SAFE
+         capstone/tests/test_scn03.c:152: s_hk[i].mode == MODE_SAFE
+         capstone/tests/test_scn03.c:152: s_hk[i].mode == MODE_SAFE
+         capstone/tests/test_scn03.c:152: s_hk[i].mode == MODE_SAFE
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:155: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:158: safe_hk == SCN03_EXIT - (SCN03_INJECT + 5u)
+  ok   test_scn03_safe_entry (31 checks)
+         capstone/tests/test_scn03.c:169: s_ev[i].v.cycle >= SCN03_AOS
+         capstone/tests/test_scn03.c:169: s_ev[i].v.cycle >= SCN03_AOS
+         capstone/tests/test_scn03.c:170: s_ev[i].order > s_ev[i - 1u].order
+         capstone/tests/test_scn03.c:169: s_ev[i].v.cycle >= SCN03_AOS
+         capstone/tests/test_scn03.c:170: s_ev[i].order > s_ev[i - 1u].order
+         capstone/tests/test_scn03.c:169: s_ev[i].v.cycle >= SCN03_AOS
+         capstone/tests/test_scn03.c:170: s_ev[i].order > s_ev[i - 1u].order
+         capstone/tests/test_scn03.c:169: s_ev[i].v.cycle >= SCN03_AOS
+         capstone/tests/test_scn03.c:170: s_ev[i].order > s_ev[i - 1u].order
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:176: s_hk[i].ground >= SCN03_AOS
+         capstone/tests/test_scn03.c:180: stored_ev == 5u && stored_hk > 0u
+         capstone/tests/test_scn03.c:181: last_ev < first_hk
+  ok   test_event_before_hk (25 checks)
+         capstone/tests/test_scn03.c:190: tc != NULL && ncmd == 2u
+         capstone/tests/test_scn03.c:192: cmd[0].service == PUS_SERVICE_VERIFICATION && cmd[0].subtype == PUS_VER_ACCEPT_OK
+         capstone/tests/test_scn03.c:193: cmd[1].service == PUS_SERVICE_VERIFICATION && cmd[1].subtype == PUS_VER_COMPLETE_OK
+         capstone/tests/test_scn03.c:195: cmd[i].cycle == SCN03_EXIT && cmd[i].data_len == 4u
+         capstone/tests/test_scn03.c:196: cmd[i].data_len == 4u && cmd[i].data[2] == tc->frame.data[2] && cmd[i].data[3] == tc->frame.data[3]
+         capstone/tests/test_scn03.c:195: cmd[i].cycle == SCN03_EXIT && cmd[i].data_len == 4u
+         capstone/tests/test_scn03.c:196: cmd[i].data_len == 4u && cmd[i].data[2] == tc->frame.data[2] && cmd[i].data[3] == tc->frame.data[3]
+         capstone/tests/test_scn03.c:202: s_ev[i].cycle == SCN03_EXIT && s_ev[i].v.cycle == SCN03_EXIT
+         capstone/tests/test_scn03.c:205: exit_seen == 1
+         capstone/tests/test_scn03.c:208: st.tc_accepted == 1u && st.tc_executed == 1u && st.tc_rejected == 0u
+  ok   test_scn03_ground_exit (10 checks)
+         capstone/tests/test_scn03.c:219: s_ev[i].cycle == SCN03_EXIT + 2u
+         capstone/tests/test_scn03.c:224: s_ev[i].id != EVT_SAFE_ENTER
+         capstone/tests/test_scn03.c:224: s_ev[i].id != EVT_SAFE_ENTER
+         capstone/tests/test_scn03.c:222: s_ev[i].cycle == SCN03_CLEAR && s_ev[i].state == FDIR_GEN_STATE_NOMINAL && s_ev[i].worst == HEALTH_OK
+         capstone/tests/test_scn03.c:224: s_ev[i].id != EVT_SAFE_ENTER
+         capstone/tests/test_scn03.c:226: refault == 1 && recovered == 1
+         capstone/tests/test_scn03.c:229: st.fdir_state == FDIR_GEN_STATE_NOMINAL && st.fdir_safe_entries == 1u
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+         capstone/tests/test_scn03.c:231: s_hk[i].mode == MODE_NOMINAL
+  ok   test_scn03_redetect_and_recover (20 checks)
+         capstone/tests/test_scn03.c:240: st.fdir_events == N_WANT && st.fdir_event_lost == 0u
+         capstone/tests/test_scn03.c:241: st.ev_store_dropped == 0u && st.downlink_lost == 0u
+         capstone/tests/test_scn03.c:242: st.fdir_recoveries == 4u
+  ok   test_scn03_no_event_loss (3 checks)
+         capstone/tests/harness.c:413: sim_capture_lost() == 0
+         capstone/tests/harness.c:418: SW-RT-02: lock_checks > 0 && lock_violations == 0
+  ok   harness (2 checks)
+SCN-03 PASS (157 checks passed)

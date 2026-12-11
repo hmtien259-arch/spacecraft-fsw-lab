@@ -29,11 +29,11 @@ headers):
 | SW-RT-01 | task table `k_tasks` in `app.c` (the tasks are created from it), `app_task_table()` with live priorities | `test_rate_monotonic_priorities` | - | verified | |
 | SW-RT-02 | queues `xStateQueue`, `xFdirQueue`, `xCommandQueue`, `xDownlinkQueue`; `xObdhMutex` over `s_obdh`, `s_fdir`, `s_stats`, checked at run time by `must_hold_obdh()` (`app.c`) | `test_shared_state_under_mutex` | - | verified | review: shared-object inventory in docs/16-capstone-scn0506.md; every scenario also asserts no violation (harness.c) |
 | SW-TM-01 | `hk_tm_build()` (`capstone/src/hk_tm.c`, over `obdh_pack_tm()` and the lab 03 payload serializer) | `test_hk_packet_header`, `test_scn01_hk_per_cycle` | SCN-01 | verified | |
-| SW-TM-02 | per-APID sequence counters: `hk_tm_build()` (APID_HK), `obdh_build_hk()` (APID_OBDH_HK), `uplink_ctx` (command APID), `fdir_exec` (APID_EVENT) | `test_seq_wrap_per_apid`, `test_scn01_seq_no_gap` | - | verified | |
-| SW-TC-01 | `dispatch()` / `cmd_find()` in `capstone/src/uplink.c`, reached through `obdh_ingest()` from the command task | `test_scn02_round_trip`, `test_reject_unknown` | - | verified | |
+| SW-TM-02 | per-APID sequence counters: `hk_tm_build()` (APID_HK), `obdh_build_hk()` (APID_OBDH_HK), `uplink_ctx` (command APID), `fdir_exec` (APID_EVENT) | `test_seq_wrap_per_apid`, `test_report_seq_wrap`, `test_scn01_seq_no_gap` | - | verified | |
+| SW-TC-01 | `dispatch()` / `cmd_find()` in `capstone/src/uplink.c`, reached through `obdh_ingest()` from the command task | `test_scn02_round_trip`, `test_reject_unknown`, `test_dispatch_guards`, `test_unwired_hooks` | - | verified | |
 | SW-TC-02 | Service 17 handler in `uplink_handle_tc()` (`capstone/src/uplink.c`), `build_conn_test_report()` (`verify.c`); command task, OBDH router, downlink task (`app.c`) | `test_scn02_round_trip` | SCN-02 | verified | |
-| SW-TC-03 | `build_verification()` (`capstone/src/verify.c`), ack-flag handling in `uplink_handle_tc()` | `test_scn02_round_trip`, `test_scn02_report_identity` | SCN-02 | verified | |
-| SW-TC-04 | `tc_parse()` (`capstone/src/tc.c`), `dispatch()` (`uplink.c`): rejection before execution | `test_reject_malformed`, `test_reject_unknown`, `test_reject_not_executed`, `test_reject_bad_tc_variants`, `test_scn06_not_executed` | SCN-06 | verified | |
+| SW-TC-03 | `build_verification()` (`capstone/src/verify.c`), ack-flag handling in `uplink_handle_tc()` | `test_scn02_round_trip`, `test_scn02_report_identity`, `test_tc_seq_boundaries`, `test_report_builder_guards` | SCN-02 | verified | |
+| SW-TC-04 | `tc_parse()` (`capstone/src/tc.c`), `dispatch()` (`uplink.c`): rejection before execution | `test_reject_malformed`, `test_reject_unknown`, `test_reject_not_executed`, `test_reject_bad_tc_variants`, `test_malformed_primary_header`, `test_malformed_pus_version`, `test_length_bounds`, `test_null_and_unidentifiable`, `test_scn06_not_executed` | SCN-06 | verified | |
 | SW-FD-01 | `monitor_power()`, `monitor_thermal()`, `monitor_battery()`, `fdir_evaluate()` (`capstone/src/fdir_monitor.c`) | `test_monitor_classification` | - | verified | |
 | SW-FD-02 | `watchdog_check()` (`capstone/src/fdir_monitor.c`), heartbeats kicked by the sampler, telemetry and reporter tasks (`app.c`) | `test_watchdog_stall`, `test_scn04_watchdog_fault` | SCN-04 | verified | |
 | SW-FD-03 | `fdir_step_gen()`, generated from the lab 06 model into `capstone/src/fdir_step_gen.c`; effects executed by `fdir_exec_cycle()`; exit by TC[130,1] through `fdir_exec_exit_safe()` | `test_escalate_safe`, `test_scn03_recovery_ladder`, `test_scn03_ground_exit` | SCN-03 | verified | |
@@ -69,6 +69,7 @@ headers):
 | Session 15 (SCN-01) | 11 (+ SYS-03, SW-TM-01, SW-TM-02, SW-OB-01, SW-OB-02, SW-OB-03) | 17 |
 | Session 16 (SCN-03, SCN-04) | 19 (+ SYS-01, SYS-05, SW-FD-01..05, SW-OB-05) | 9 |
 | Session 17 (SCN-05, SCN-06) | **28** (+ SYS-02, SYS-04, SYS-06, SW-RT-01, SW-RT-02, SW-OB-04, SW-OB-06, SW-OB-07, SW-FI-02) | **0** |
+| Session 18 (verification closure) | 28 (no new ID; SW-TM-02, SW-TC-01, SW-TC-03, SW-TC-04 gain the `test_tmtc.c` unit cases) | 0 |
 
 Rule for the Status column: a software (SW) requirement is verified when the tests named in
 "Verified by" pass. Its Scenario column is extra, system-level evidence, tracked in the table above
