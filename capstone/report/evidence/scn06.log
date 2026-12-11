@@ -1,0 +1,96 @@
+# SCN-06 run log - evidence for capstone/report/report.md section 6
+# script:    capstone/tests/scenarios/SCN-06.scn   checks: capstone/tests/test_scn06.c
+# produced:  HARNESS_VERBOSE=1 build/capstone/test/test_scn06   (tools/collect_evidence.sh)
+# code:      commit 26b0ef8, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, FreeRTOS POSIX port
+# reading:   'downlink log' = what the simulated ground received, in arrival order; 'raw:' = the
+#            whole packet; '  ok  <function> (n checks)' = one frozen pass condition
+#            (capstone/scenarios.md) and how many assertions it made, each listed under it.
+
+downlink log: 19 packet(s)
+  [ 0] cycle  0  APID 100  seq   0  TM[3,25]  29 bytes  data: 00 00 00 00 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 00 00 16 20 03 19 00 00 00 00 00 00 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 1] cycle  0  APID 103  seq   0  TM[3,25]  25 bytes  data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 00 00 12 20 03 19 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [ 2] cycle  1  APID 100  seq   1  TM[3,25]  29 bytes  data: 00 00 00 14 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 01 00 16 20 03 19 00 01 00 00 00 14 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 3] cycle  2  APID 100  seq   2  TM[3,25]  29 bytes  data: 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 02 00 16 20 03 19 00 02 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 4] cycle  3  APID 101  seq   0  TM[1,2]  16 bytes  data: 18 65 C1 A5 02
+       raw: 08 65 C0 00 00 09 20 01 02 00 00 18 65 C1 A5 02
+  [ 5] cycle  3  APID 100  seq   3  TM[3,25]  29 bytes  data: 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 03 00 16 20 03 19 00 03 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 6] cycle  4  APID 101  seq   1  TM[1,2]  16 bytes  data: 18 65 C1 A6 05
+       raw: 08 65 C0 01 00 09 20 01 02 00 01 18 65 C1 A6 05
+  [ 7] cycle  4  APID 100  seq   4  TM[3,25]  29 bytes  data: 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 04 00 16 20 03 19 00 04 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 8] cycle  5  APID 101  seq   2  TM[1,1]  15 bytes  data: 18 65 C1 A7
+       raw: 08 65 C0 02 00 08 20 01 01 00 02 18 65 C1 A7
+  [ 9] cycle  5  APID 101  seq   3  TM[17,2]  11 bytes  data:
+       raw: 08 65 C0 03 00 04 20 11 02 00 03
+  [10] cycle  5  APID 101  seq   4  TM[1,7]  15 bytes  data: 18 65 C1 A7
+       raw: 08 65 C0 04 00 08 20 01 07 00 04 18 65 C1 A7
+  [11] cycle  5  APID 100  seq   5  TM[3,25]  29 bytes  data: 00 00 00 64 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 05 00 16 20 03 19 00 05 00 00 00 64 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [12] cycle  5  APID 103  seq   1  TM[3,25]  25 bytes  data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 01 00 12 20 03 19 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [13] cycle  6  APID 100  seq   6  TM[3,25]  29 bytes  data: 00 00 00 78 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 06 00 16 20 03 19 00 06 00 00 00 78 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [14] cycle  7  APID 100  seq   7  TM[3,25]  29 bytes  data: 00 00 00 8C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 07 00 16 20 03 19 00 07 00 00 00 8C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [15] cycle  8  APID 100  seq   8  TM[3,25]  29 bytes  data: 00 00 00 A0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 08 00 16 20 03 19 00 08 00 00 00 A0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [16] cycle  8  APID 100  seq   9  TM[3,25]  29 bytes  data: 00 00 00 B4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 09 00 16 20 03 19 00 09 00 00 00 B4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [17] cycle  8  APID 100  seq  10  TM[3,25]  29 bytes  data: 00 00 00 C8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 0A 00 16 20 03 19 00 0A 00 00 00 C8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [18] cycle  8  APID 103  seq   2  TM[3,25]  25 bytes  data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 02 00 12 20 03 19 00 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+uplink log: the scripted frames, as sent
+  cycle  3  13 bytes  raw: 18 65 C1 A5 00 06 29 11 01 00 00 18 31
+  cycle  4  13 bytes  raw: 18 65 C1 A6 00 06 29 63 63 00 00 8A AD
+  cycle  5  13 bytes  raw: 18 65 C1 A7 00 06 29 11 01 00 00 97 68
+         capstone/tests/test_scn06.c:56: bad != NULL && good != NULL
+         capstone/tests/test_scn06.c:58: bad->frame.len == good->frame.len && bad->frame.len >= TC_MIN_PACKET_LEN
+         capstone/tests/test_scn06.c:60: bad->frame.data[CCSDS_PRI_HDR_LEN + 1u] == PUS_SERVICE_TEST && bad->frame.data[CCSDS_PRI_HDR_LEN + 2u] == PUS_TEST_CONNECTION_TEST
+         capstone/tests/test_scn06.c:64: tc_crc16(bad->frame.data, n - TC_PEC_LEN) != rx
+  ok   test_scn06_injected_frame (4 checks)
+         capstone/tests/test_scn06.c:39: tc != NULL
+         capstone/tests/test_scn06.c:41: n == 1u
+         capstone/tests/test_scn06.c:43: v[0]->service == PUS_SERVICE_VERIFICATION && v[0]->subtype == PUS_VER_ACCEPT_FAIL
+         capstone/tests/test_scn06.c:44: v[0]->data_len == 5u
+         capstone/tests/test_scn06.c:46: v[0]->data[0] == tc->frame.data[0] && v[0]->data[1] == tc->frame.data[1]
+         capstone/tests/test_scn06.c:47: v[0]->data[2] == tc->frame.data[2] && v[0]->data[3] == tc->frame.data[3]
+         capstone/tests/test_scn06.c:48: v[0]->data[4] == code
+         capstone/tests/test_scn06.c:39: tc != NULL
+         capstone/tests/test_scn06.c:41: n == 1u
+         capstone/tests/test_scn06.c:43: v[0]->service == PUS_SERVICE_VERIFICATION && v[0]->subtype == PUS_VER_ACCEPT_FAIL
+         capstone/tests/test_scn06.c:44: v[0]->data_len == 5u
+         capstone/tests/test_scn06.c:46: v[0]->data[0] == tc->frame.data[0] && v[0]->data[1] == tc->frame.data[1]
+         capstone/tests/test_scn06.c:47: v[0]->data[2] == tc->frame.data[2] && v[0]->data[3] == tc->frame.data[3]
+         capstone/tests/test_scn06.c:48: v[0]->data[4] == code
+  ok   expect_rejected (14 checks)
+         capstone/tests/test_scn06.c:79: harness_stats_at(c, &before) && harness_stats_at(c + 1u, &after)
+         capstone/tests/test_scn06.c:80: after.tc_executed == before.tc_executed
+         capstone/tests/test_scn06.c:81: after.tc_accepted == before.tc_accepted && after.conn_tests == before.conn_tests
+         capstone/tests/test_scn06.c:82: after.tc_rejected == before.tc_rejected + 1u
+         capstone/tests/test_scn06.c:83: after.uplink_frames == before.uplink_frames + 1u
+         capstone/tests/test_scn06.c:79: harness_stats_at(c, &before) && harness_stats_at(c + 1u, &after)
+         capstone/tests/test_scn06.c:80: after.tc_executed == before.tc_executed
+         capstone/tests/test_scn06.c:81: after.tc_accepted == before.tc_accepted && after.conn_tests == before.conn_tests
+         capstone/tests/test_scn06.c:82: after.tc_rejected == before.tc_rejected + 1u
+         capstone/tests/test_scn06.c:83: after.uplink_frames == before.uplink_frames + 1u
+         capstone/tests/test_scn06.c:86: harness_stats_at(SCN06_BAD_CRC, &first) && harness_stats_at(SCN06_VALID, &last)
+         capstone/tests/test_scn06.c:87: first.tc_executed == 0u && last.tc_executed == 0u
+         capstone/tests/test_scn06.c:88: last.tc_rejected == first.tc_rejected + 2u
+  ok   test_scn06_not_executed (13 checks)
+         capstone/tests/test_scn06.c:97: n == 3u
+         capstone/tests/test_scn06.c:99: v[0]->service == PUS_SERVICE_VERIFICATION && v[0]->subtype == PUS_VER_ACCEPT_OK
+         capstone/tests/test_scn06.c:100: v[1]->service == PUS_SERVICE_TEST && v[1]->subtype == PUS_TEST_CONNECTION_TEST_REPORT
+         capstone/tests/test_scn06.c:101: v[2]->service == PUS_SERVICE_VERIFICATION && v[2]->subtype == PUS_VER_COMPLETE_OK
+         capstone/tests/test_scn06.c:104: st.tc_executed == 1u && st.tc_accepted == 1u && st.tc_rejected == 2u && st.conn_tests == 1u
+         capstone/tests/test_scn06.c:105: s_ncmd == 5u
+  ok   test_scn06_valid_after (6 checks)
+         capstone/tests/harness.c:413: sim_capture_lost() == 0
+         capstone/tests/harness.c:418: SW-RT-02: lock_checks > 0 && lock_violations == 0
+  ok   harness (2 checks)
+SCN-06 PASS (39 checks passed)

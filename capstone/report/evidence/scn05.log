@@ -1,0 +1,146 @@
+# SCN-05 run log - evidence for capstone/report/report.md section 6
+# script:    capstone/tests/scenarios/SCN-05.scn   checks: capstone/tests/test_scn05.c
+# produced:  HARNESS_VERBOSE=1 build/capstone/test/test_scn05   (tools/collect_evidence.sh)
+# code:      commit 26b0ef8, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, FreeRTOS POSIX port
+# reading:   'downlink log' = what the simulated ground received, in arrival order; 'raw:' = the
+#            whole packet; '  ok  <function> (n checks)' = one frozen pass condition
+#            (capstone/scenarios.md) and how many assertions it made, each listed under it.
+
+downlink log: 22 packet(s)
+  [ 0] cycle 13  no PUS header, 7 bytes  raw: 07 FF C0 00 00 00 55
+  [ 1] cycle 13  no PUS header, 7 bytes  raw: 07 FF C0 00 00 00 55
+  [ 2] cycle 13  no PUS header, 7 bytes  raw: 07 FF C0 00 00 00 55
+  [ 3] cycle 13  APID 100  seq   2  TM[3,25]  29 bytes  data: 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 02 00 16 20 03 19 00 02 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 4] cycle 13  APID 100  seq   3  TM[3,25]  29 bytes  data: 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 03 00 16 20 03 19 00 03 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 5] cycle 13  APID 100  seq   4  TM[3,25]  29 bytes  data: 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 04 00 16 20 03 19 00 04 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 6] cycle 13  APID 100  seq   5  TM[3,25]  29 bytes  data: 00 00 00 64 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 05 00 16 20 03 19 00 05 00 00 00 64 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 7] cycle 13  APID 103  seq   1  TM[3,25]  25 bytes  data: 10 00 00 00 00 04 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 01 00 12 20 03 19 00 01 10 00 00 00 00 04 00 00 00 00 00 00 00 00
+  [ 8] cycle 13  APID 100  seq   6  TM[3,25]  29 bytes  data: 00 00 00 78 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 06 00 16 20 03 19 00 06 00 00 00 78 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 9] cycle 13  APID 100  seq   7  TM[3,25]  29 bytes  data: 00 00 00 8C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 07 00 16 20 03 19 00 07 00 00 00 8C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [10] cycle 13  APID 100  seq   8  TM[3,25]  29 bytes  data: 00 00 00 A0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 08 00 16 20 03 19 00 08 00 00 00 A0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [11] cycle 13  APID 100  seq   9  TM[3,25]  29 bytes  data: 00 00 00 B4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 09 00 16 20 03 19 00 09 00 00 00 B4 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [12] cycle 13  APID 100  seq  10  TM[3,25]  29 bytes  data: 00 00 00 C8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 0A 00 16 20 03 19 00 0A 00 00 00 C8 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [13] cycle 13  APID 103  seq   2  TM[3,25]  25 bytes  data: 10 00 00 00 00 0A 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 02 00 12 20 03 19 00 02 10 00 00 00 00 0A 00 00 00 00 00 00 00 00
+  [14] cycle 13  APID 100  seq  11  TM[3,25]  29 bytes  data: 00 00 00 DC 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 0B 00 16 20 03 19 00 0B 00 00 00 DC 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [15] cycle 13  APID 100  seq  12  TM[3,25]  29 bytes  data: 00 00 00 F0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 0C 00 16 20 03 19 00 0C 00 00 00 F0 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [16] cycle 13  APID 100  seq  13  TM[3,25]  29 bytes  data: 00 00 01 04 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 0D 00 16 20 03 19 00 0D 00 00 01 04 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [17] cycle 14  APID 100  seq  14  TM[3,25]  29 bytes  data: 00 00 01 18 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 0E 00 16 20 03 19 00 0E 00 00 01 18 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [18] cycle 15  APID 100  seq  15  TM[3,25]  29 bytes  data: 00 00 01 2C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 0F 00 16 20 03 19 00 0F 00 00 01 2C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [19] cycle 15  APID 103  seq   3  TM[3,25]  25 bytes  data: 00 00 00 00 00 0D 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 03 00 12 20 03 19 00 03 00 00 00 00 00 0D 00 00 00 00 00 00 00 00
+  [20] cycle 15  APID 100  seq  16  TM[3,25]  29 bytes  data: 00 00 01 40 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 10 00 16 20 03 19 00 10 00 00 01 40 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [21] cycle 15  APID 100  seq  17  TM[3,25]  29 bytes  data: 00 00 01 54 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 11 00 16 20 03 19 00 11 00 00 01 54 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+uplink log: the scripted frames, as sent
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:75: harness_stats_at(c, &st)
+         capstone/tests/test_scn05.c:76: st.hk_store_count == STORE_CAP
+         capstone/tests/test_scn05.c:79: harness_stats_at(SCN05_FILL, &st) && st.hk_store_count < STORE_CAP
+         capstone/tests/test_scn05.c:82: nd == STORE_CAP
+         capstone/tests/test_scn05.c:86: newest->apid == APID_HK && hk_tm_time(newest->data, newest->data_len, &t)
+         capstone/tests/test_scn05.c:87: t / (uint32_t) pdMS_TO_TICKS(HARNESS_CYCLE_MS) == SCN05_CONTACT - 1u
+         capstone/tests/test_scn05.c:91: s_dl[i].data[0] == STORE_CAP
+         capstone/tests/test_scn05.c:91: s_dl[i].data[0] == STORE_CAP
+  ok   test_scn05_bounded (28 checks)
+         capstone/tests/test_scn05.c:108: be32(d + 2) == overwritten_before_obdh_hk(prod)
+         capstone/tests/test_scn05.c:109: be32(d + 6) == 0u && be32(d + 10) == 0u
+         capstone/tests/test_scn05.c:108: be32(d + 2) == overwritten_before_obdh_hk(prod)
+         capstone/tests/test_scn05.c:109: be32(d + 6) == 0u && be32(d + 10) == 0u
+         capstone/tests/test_scn05.c:108: be32(d + 2) == overwritten_before_obdh_hk(prod)
+         capstone/tests/test_scn05.c:109: be32(d + 6) == 0u && be32(d + 10) == 0u
+         capstone/tests/test_scn05.c:110: d[0] == 0u
+         capstone/tests/test_scn05.c:112: reports >= 3u && after_drain >= 1u
+         capstone/tests/test_scn05.c:115: st.hk_store_dropped == overwritten_before_obdh_hk(SCN05_CONTACT)
+         capstone/tests/test_scn05.c:116: st.hk_store_dropped == 13u
+  ok   test_scn05_dropped_count (10 checks)
+         capstone/tests/test_scn05.c:130: nd == STORE_CAP && idle_left == 3u
+         capstone/tests/test_scn05.c:132: is_idle(d[i])
+         capstone/tests/test_scn05.c:132: is_idle(d[i])
+         capstone/tests/test_scn05.c:132: is_idle(d[i])
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:143: v->apid == APID_OBDH_HK && v->seq == want_obdh && want_hk == want_obdh * OBDH_EVERY + 1u
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:143: v->apid == APID_OBDH_HK && v->seq == want_obdh && want_hk == want_obdh * OBDH_EVERY + 1u
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:136: !is_idle(v)
+         capstone/tests/test_scn05.c:139: v->seq == want_hk && hk_tm_time(v->data, v->data_len, &t) && t / cyc == want_hk
+         capstone/tests/test_scn05.c:147: want_hk == SCN05_CONTACT && want_obdh == 3u
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:150: s_dl[i].seq >= 1u
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:150: s_dl[i].seq >= 1u
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:150: s_dl[i].seq >= 1u
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+         capstone/tests/test_scn05.c:149: s_dl[i].seq >= SCN05_FILL
+  ok   test_scn05_newest_fifo (50 checks)
+         capstone/tests/harness.c:413: sim_capture_lost() == 0
+         capstone/tests/harness.c:418: SW-RT-02: lock_checks > 0 && lock_violations == 0
+  ok   harness (2 checks)
+SCN-05 PASS (90 checks passed)

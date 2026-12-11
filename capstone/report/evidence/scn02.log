@@ -1,0 +1,80 @@
+# SCN-02 run log - evidence for capstone/report/report.md section 6
+# script:    capstone/tests/scenarios/SCN-02.scn   checks: capstone/tests/test_scn02.c
+# produced:  HARNESS_VERBOSE=1 build/capstone/test/test_scn02   (tools/collect_evidence.sh)
+# code:      commit 26b0ef8, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, FreeRTOS POSIX port
+# reading:   'downlink log' = what the simulated ground received, in arrival order; 'raw:' = the
+#            whole packet; '  ok  <function> (n checks)' = one frozen pass condition
+#            (capstone/scenarios.md) and how many assertions it made, each listed under it.
+
+downlink log: 13 packet(s)
+  [ 0] cycle  0  APID 100  seq   0  TM[3,25]  29 bytes  data: 00 00 00 00 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 00 00 16 20 03 19 00 00 00 00 00 00 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 1] cycle  0  APID 103  seq   0  TM[3,25]  25 bytes  data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 00 00 12 20 03 19 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [ 2] cycle  1  APID 100  seq   1  TM[3,25]  29 bytes  data: 00 00 00 14 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 01 00 16 20 03 19 00 01 00 00 00 14 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 3] cycle  2  APID 100  seq   2  TM[3,25]  29 bytes  data: 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 02 00 16 20 03 19 00 02 00 00 00 28 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 4] cycle  3  APID 101  seq   0  TM[1,1]  15 bytes  data: 18 65 C1 A5
+       raw: 08 65 C0 00 00 08 20 01 01 00 00 18 65 C1 A5
+  [ 5] cycle  3  APID 101  seq   1  TM[17,2]  11 bytes  data:
+       raw: 08 65 C0 01 00 04 20 11 02 00 01
+  [ 6] cycle  3  APID 101  seq   2  TM[1,7]  15 bytes  data: 18 65 C1 A5
+       raw: 08 65 C0 02 00 08 20 01 07 00 02 18 65 C1 A5
+  [ 7] cycle  3  APID 100  seq   3  TM[3,25]  29 bytes  data: 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 03 00 16 20 03 19 00 03 00 00 00 3C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [ 8] cycle  4  APID 100  seq   4  TM[3,25]  29 bytes  data: 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 04 00 16 20 03 19 00 04 00 00 00 50 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [ 9] cycle  5  APID 100  seq   5  TM[3,25]  29 bytes  data: 00 00 00 64 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 05 00 16 20 03 19 00 05 00 00 00 64 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+  [10] cycle  5  APID 103  seq   1  TM[3,25]  25 bytes  data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+       raw: 08 67 C0 01 00 12 20 03 19 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  [11] cycle  5  APID 100  seq   6  TM[3,25]  29 bytes  data: 00 00 00 78 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+       raw: 08 64 C0 06 00 16 20 03 19 00 06 00 00 00 78 41 01 99 9A 50 41 A8 00 00 41 88 00 00 01
+  [12] cycle  5  APID 100  seq   7  TM[3,25]  29 bytes  data: 00 00 00 8C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+       raw: 08 64 C0 07 00 16 20 03 19 00 07 00 00 00 8C 40 FE 66 66 50 41 B0 00 00 41 8C 00 00 01
+uplink log: the scripted frames, as sent
+  cycle  3  13 bytes  raw: 18 65 C1 A5 00 06 29 11 01 00 00 18 CE
+         capstone/tests/test_scn02.c:28: s_ncmd == 3u
+         capstone/tests/test_scn02.c:34: s_cmd[i].cycle >= SCN02_TC_CYCLE
+         capstone/tests/test_scn02.c:35: s_cmd[i].type == 0u && s_cmd[i].apid == CCSDS_APID_CMD
+         capstone/tests/test_scn02.c:36: s_cmd[i].service == want[i][0] && s_cmd[i].subtype == want[i][1]
+         capstone/tests/test_scn02.c:34: s_cmd[i].cycle >= SCN02_TC_CYCLE
+         capstone/tests/test_scn02.c:35: s_cmd[i].type == 0u && s_cmd[i].apid == CCSDS_APID_CMD
+         capstone/tests/test_scn02.c:36: s_cmd[i].service == want[i][0] && s_cmd[i].subtype == want[i][1]
+         capstone/tests/test_scn02.c:34: s_cmd[i].cycle >= SCN02_TC_CYCLE
+         capstone/tests/test_scn02.c:35: s_cmd[i].type == 0u && s_cmd[i].apid == CCSDS_APID_CMD
+         capstone/tests/test_scn02.c:36: s_cmd[i].service == want[i][0] && s_cmd[i].subtype == want[i][1]
+  ok   test_scn02_round_trip (10 checks)
+         capstone/tests/test_scn02.c:44: tc != NULL
+         capstone/tests/test_scn02.c:47: s_cmd[i].data_len == 4u
+         capstone/tests/test_scn02.c:48: s_cmd[i].data_len >= 4u && s_cmd[i].data[0] == tc->frame.data[0] && s_cmd[i].data[1] == tc->frame.data[1]
+         capstone/tests/test_scn02.c:49: s_cmd[i].data_len >= 4u && s_cmd[i].data[2] == tc->frame.data[2] && s_cmd[i].data[3] == tc->frame.data[3]
+         capstone/tests/test_scn02.c:47: s_cmd[i].data_len == 4u
+         capstone/tests/test_scn02.c:48: s_cmd[i].data_len >= 4u && s_cmd[i].data[0] == tc->frame.data[0] && s_cmd[i].data[1] == tc->frame.data[1]
+         capstone/tests/test_scn02.c:49: s_cmd[i].data_len >= 4u && s_cmd[i].data[2] == tc->frame.data[2] && s_cmd[i].data[3] == tc->frame.data[3]
+         capstone/tests/test_scn02.c:51: s_cmd[i].seq == i
+         capstone/tests/test_scn02.c:51: s_cmd[i].seq == i
+         capstone/tests/test_scn02.c:51: s_cmd[i].seq == i
+  ok   test_scn02_report_identity (10 checks)
+         capstone/tests/test_scn02.c:60: st.uplink_frames == 1u && st.uplink_rejected == 0u
+         capstone/tests/test_scn02.c:61: st.tc_accepted == 1u && st.tc_executed == 1u && st.conn_tests == 1u
+         capstone/tests/test_scn02.c:62: st.tc_rejected == 0u && st.tc_dropped == 0u
+         capstone/tests/test_scn02.c:63: st.downlink_lost == 0u
+  ok   test_scn02_executed_once (4 checks)
+         capstone/tests/test_scn02.c:74: nhk >= s->plan.end_cycle + 1u
+         capstone/tests/test_scn02.c:75: hk[i].seq == i && hk[i].service == PUS_SERVICE_HOUSEKEEPING
+         capstone/tests/test_scn02.c:75: hk[i].seq == i && hk[i].service == PUS_SERVICE_HOUSEKEEPING
+         capstone/tests/test_scn02.c:75: hk[i].seq == i && hk[i].service == PUS_SERVICE_HOUSEKEEPING
+         capstone/tests/test_scn02.c:75: hk[i].seq == i && hk[i].service == PUS_SERVICE_HOUSEKEEPING
+         capstone/tests/test_scn02.c:75: hk[i].seq == i && hk[i].service == PUS_SERVICE_HOUSEKEEPING
+         capstone/tests/test_scn02.c:75: hk[i].seq == i && hk[i].service == PUS_SERVICE_HOUSEKEEPING
+         capstone/tests/test_scn02.c:75: hk[i].seq == i && hk[i].service == PUS_SERVICE_HOUSEKEEPING
+         capstone/tests/test_scn02.c:75: hk[i].seq == i && hk[i].service == PUS_SERVICE_HOUSEKEEPING
+         capstone/tests/test_scn02.c:76: nobdh >= 1u
+         capstone/tests/test_scn02.c:77: s_ncmd + nhk + nobdh == s_n
+  ok   test_scn02_hk_unaffected (11 checks)
+         capstone/tests/harness.c:413: sim_capture_lost() == 0
+         capstone/tests/harness.c:418: SW-RT-02: lock_checks > 0 && lock_violations == 0
+  ok   harness (2 checks)
+SCN-02 PASS (37 checks passed)
