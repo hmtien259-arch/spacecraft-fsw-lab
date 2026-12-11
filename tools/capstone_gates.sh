@@ -64,7 +64,8 @@ fail() { echo "FAIL: capstone: $*" >&2; exit 1; }
 
 product_srcs() { local f; for f in capstone/src/*.c; do [ "$(basename "$f")" = main.c ] || echo "$f"; done; }
 support_srcs() { local f; for f in capstone/tests/*.c; do case "$(basename "$f")" in test_*) ;; *) echo "$f";; esac; done; }
-test_progs()   { local f; for f in capstone/tests/test_*.c; do [ "$(basename "$f")" = test_fault_inject.c ] || echo "$f"; done; }
+# test_fault_inject.c and test_fi_back_to_back.c have their own steps in gate_test (they need two builds)
+test_progs()   { local f; for f in capstone/tests/test_*.c; do case "$(basename "$f")" in test_fault_inject.c|test_fi_back_to_back.c) ;; *) echo "$f";; esac; done; }
 
 have_kernel() { [ -f "$KERNEL/tasks.c" ] && [ -f "$PORT/port.c" ]; }
 need_kernel() {
@@ -182,7 +183,26 @@ gate_test() {
         || fail "the FSW_TEST archive does not reference fault_active: the hooks are missing, so the nominal check proves nothing"
     echo "   ok: nominal binary and archive have no fault_* symbol; the FSW_TEST archive references fault_active"
 
-    echo "capstone tests passed ($ran test program(s) + the isolation check + the application, CC=$CC${SAN:+, sanitizers})"
+    # SW-FI-02 (Session 17): the scenarios with no injection, run from a nominal build and from the
+    # FSW_TEST build, must downlink byte-identical captures (same packets, bytes and arrival cycles).
+    echo "== capstone: injection inert when inactive (SW-FI-02, back to back)"
+    local s pairs=()
+    for s in SCN-01 SCN-02; do
+        local lc; lc="$(tr 'A-Z-' 'a-z_' <<<"$s" | tr -d '_')" # SCN-01 -> scn01
+        link_prog "$OUT/test/b2b_nominal_$lc" "$OUT/test/nominal" "$OUT/test/rtos" "" "capstone/tests/test_$lc.c" \
+            || fail "build the nominal $s program"
+        HARNESS_CAPTURE_OUT="$OUT/test/b2b_nominal_$lc.bin" run_prog "$OUT/test/b2b_nominal_$lc" "passed"
+        HARNESS_CAPTURE_OUT="$OUT/test/b2b_fswtest_$lc.bin" run_prog "$OUT/test/test_$lc" "passed"
+        pairs+=("$OUT/test/b2b_nominal_$lc.bin" "$OUT/test/b2b_fswtest_$lc.bin")
+    done
+    link_prog "$OUT/test/test_fi_back_to_back" "$OUT/test/fswtest" "$OUT/test/rtos" "-DFSW_TEST" \
+        capstone/tests/test_fi_back_to_back.c || fail "build the back-to-back comparison"
+    timeout "$RUN_TIMEOUT" "$OUT/test/test_fi_back_to_back" "${pairs[@]}" >"$OUT/test/test_fi_back_to_back.log" 2>&1 \
+        || { cat "$OUT/test/test_fi_back_to_back.log" >&2; fail "SW-FI-02: nominal and FSW_TEST builds downlinked different telemetry"; }
+    grep -q "passed" "$OUT/test/test_fi_back_to_back.log" || fail "back-to-back comparison printed no 'passed' line"
+    echo "   ok: SCN-01 and SCN-02 downlink byte-identical telemetry from the nominal and the FSW_TEST build"
+
+    echo "capstone tests passed ($ran test program(s) + the isolation check + back to back + the application, CC=$CC${SAN:+, sanitizers})"
 }
 
 gate_coverage() {

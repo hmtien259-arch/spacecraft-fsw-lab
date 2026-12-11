@@ -68,3 +68,7 @@ Session 16: fault injector, FDIR task (monitors, watchdog, generated step, recov
 Service 5 events with the event-first drain, and TC[130,1] exit from SAFE; SCN-03 (fault to safe
 mode) and SCN-04 (watchdog) passing; 19 of 28 capstone requirements verified
 (`docs/15-capstone-scn03.md`).
+Session 17: SCN-05 (store overflow) and SCN-06 (rejected command, via FI_BAD_TC) passing; store and
+time telecommands, task-set and mutex checks, and the nominal/test back-to-back check added; all six
+scenarios green and 28 of 28 capstone requirements verified: integration complete
+(`docs/16-capstone-scn0506.md`).

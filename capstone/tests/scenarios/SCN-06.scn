@@ -1,0 +1,11 @@
+# SCN-06 - Rejected command (capstone/scenarios.md)
+# In contact. At cycle 3 the ground station sends one malformed TC[17,1] with a corrupted CRC
+# (FI_BAD_TC variant 1); at 4 a well-formed TC[99,99] that has no handler; at 5 a valid TC[17,1].
+# Pass: each bad command gets exactly one TM[1,2] with its failure code and no TM[17,2] / TM[1,7];
+# `executed` does not move for them while `rejected` rises by two; the valid command then succeeds
+# as in SCN-02.
+0   contact     on
+3   inject      FI_BAD_TC 1
+4   uplink      TC 99 99 ack=0x9
+5   uplink      TC 17 1 ack=0x9
+8   end

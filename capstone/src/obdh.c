@@ -18,11 +18,30 @@ obdh_dest obdh_route(uint16_t apid, uint8_t pkt_type, int in_contact) {
     }
 }
 
+static void put_be32(uint8_t *p, uint32_t v);
+
+/* The store commands of the uplink (SW-OB-06), served by the OBDH that owns the stores. */
+static unsigned store_clear_cmd(void *user, uint8_t store_id) {
+    obdh_ctx *c = (obdh_ctx *) user;
+    return store_clear(store_id == CMD_STORE_ID_EVENT ? &c->ev_store : &c->hk_store);
+}
+
+static void store_status_cmd(const void *user, uint8_t status[CMD_STORE_STATUS_LEN]) {
+    const obdh_ctx *c = (const obdh_ctx *) user;
+    status[0] = (uint8_t) c->hk_store.count;
+    status[1] = (uint8_t) c->ev_store.count;
+    put_be32(status + 2, c->hk_store.dropped);
+    put_be32(status + 6, c->ev_store.dropped);
+}
+
 void obdh_init(obdh_ctx *c, obdh_downlink_fn downlink, void *user, int in_contact) {
     memset(c, 0, sizeof(*c));
     store_init(&c->hk_store);
     store_init(&c->ev_store);
     uplink_init(&c->uplink);
+    c->uplink.store_clear_hook  = store_clear_cmd;
+    c->uplink.store_status_hook = store_status_cmd;
+    c->uplink.store_user        = c;
     c->downlink      = downlink;
     c->downlink_user = user;
     c->in_contact    = in_contact ? 1 : 0;

@@ -131,7 +131,21 @@ typedef struct {
     uint32_t obdh_dispatched;
     uint32_t obdh_drop_unknown;
     uint32_t obdh_drop_malformed;
+    uint32_t lock_checks;       /* SW-RT-02: shared-state accesses checked for the mutex  */
+    uint32_t lock_violations;   /* ... of which without holding xObdhMutex (must be 0)   */
 } app_stats;
+
+/* The application's task set, as running (SW-RT-01, Session 17). */
+#define APP_N_TASKS 6u
+typedef struct {
+    const char *name;
+    UBaseType_t priority; /* live, from uxTaskPriorityGet() */
+    TickType_t  period;   /* release period in ticks; 0 = aperiodic */
+    const char *reason;   /* why an aperiodic task sits where it does */
+} app_task_info;
+
+/* Fills out[] with up to max tasks (after app_create()); returns how many. */
+size_t app_task_table(app_task_info *out, size_t max);
 
 /* Creates the mutex, queues, OBDH context and the application tasks. Call once, before
  * vTaskStartScheduler(). Returns pdPASS, or pdFAIL if the configuration is invalid (cycle_ms not

@@ -51,6 +51,15 @@ size_t build_verification(uint8_t *out, uint16_t tm_apid, uint16_t *tm_seq,
     return n;
 }
 
+size_t build_service_report(uint8_t *out, size_t cap, uint16_t tm_apid, uint16_t *tm_seq,
+                            uint8_t service, uint8_t subtype, const uint8_t *data, size_t data_len) {
+    if (out == NULL || tm_seq == NULL || (data_len > 0u && data == NULL)) { return 0; }
+    if (CCSDS_PRI_HDR_LEN + PUS_TM_SEC_HDR_LEN + data_len > cap) { return 0; }
+    size_t n = pack_tm_headers(out, tm_apid, tm_seq, service, subtype, data_len);
+    for (size_t i = 0; i < data_len; ++i) { out[n++] = data[i]; }
+    return n;
+}
+
 size_t build_conn_test_report(uint8_t *out, uint16_t tm_apid, uint16_t *tm_seq) {
     if (out == NULL || tm_seq == NULL) { return 0; }
     return pack_tm_headers(out, tm_apid, tm_seq, PUS_SERVICE_TEST,

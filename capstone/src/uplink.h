@@ -38,7 +38,7 @@ enum {
 };
 
 #define UPLINK_MAX_TM_PER_TC   4u  /* accept, start, one service report, complete */
-#define UPLINK_MAX_TM_LEN      VERIFY_REPORT_MAX_LEN
+#define UPLINK_MAX_TM_LEN      32u /* the largest report: TM[131,3], 6 + 5 + 10 octets (Session 17) */
 
 /* Reports produced while handling one TC, in emission order. */
 typedef struct {
@@ -51,6 +51,20 @@ typedef struct {
  * Not an ECSS-E-ST-70-41 service: numbers 128-255 are left to the mission. */
 #define CMD_SERVICE_FDIR_CTRL   130u
 #define CMD_EXIT_SAFE_MODE      1u   /* TC[130,1], no application data */
+
+/* Mission-specific services for OBDH control (Session 17, SW-OB-06 and SW-OB-07). PUS-C has standard
+ * services for this (ST[15] storage, ST[09] time), but this stack implements a small subset of
+ * their behaviour, so it uses the mission range rather than claim conformance, as TC[130,1] does. */
+#define CMD_SERVICE_STORE_CTRL  131u
+#define CMD_STORE_CLEAR         1u   /* TC[131,1], 1 octet: store id (0 housekeeping, 1 event)   */
+#define CMD_STORE_REPORT        2u   /* TC[131,2], no data; answered with TM[131,3]             */
+#define CMD_STORE_STATUS_REPORT 3u   /* TM[131,3]: hk_fill u8 | ev_fill u8 | hk_dropped u32 |
+                                      * ev_dropped u32 (big endian, 10 octets)                   */
+#define CMD_STORE_STATUS_LEN    10u
+#define CMD_STORE_ID_HK         0u
+#define CMD_STORE_ID_EVENT      1u
+#define CMD_SERVICE_TIME_CTRL   132u
+#define CMD_TIME_SET            1u   /* TC[132,1], 4 octets: new onboard time, u32 big endian */
 
 /* Onboard command-handler state. Counters exist so a self check can prove
  * "rejected, and NOT executed" rather than assume it. */
@@ -67,6 +81,12 @@ typedef struct {
      * VFAIL_EXEC_ERROR. Set by labs/05-fdir (fdir_attach_uplink). */
     int            (*exit_safe_hook)(void *user);
     void            *hook_user;
+    /* Hooks for the OBDH commands (Session 17), wired by obdh_init() (stores) and the application
+     * (time). NULL = not wired: the command fails with TM[1,8], never silently. */
+    unsigned       (*store_clear_hook)(void *user, uint8_t store_id);   /* packets cleared */
+    void           (*store_status_hook)(const void *user, uint8_t status[CMD_STORE_STATUS_LEN]); /* reads only */
+    void            *store_user;
+    void           (*time_set_hook)(uint32_t t);
 } uplink_ctx;
 
 /* Pure lookup + argument check on the (service, subtype) pair. No side

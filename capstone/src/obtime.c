@@ -16,6 +16,13 @@ uint32_t obt_now(void) {
     return t;
 }
 
+uint32_t obt_at_tick(uint32_t tick) {
+    taskENTER_CRITICAL();
+    const uint32_t t = s_offset + tick;
+    taskEXIT_CRITICAL();
+    return t;
+}
+
 void obt_set(uint32_t t) {
     taskENTER_CRITICAL();
     s_offset = t - (uint32_t) xTaskGetTickCount();

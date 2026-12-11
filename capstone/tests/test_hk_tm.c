@@ -145,13 +145,14 @@ static void test_sensors_nominal(void) {
     }
 }
 
-/* The onboard clock interface (the time-set TC of SW-OB-07 will call obt_set; not wired yet, so
- * SW-OB-07 stays pending). No scheduler runs here, so the tick count is 0 throughout and
- * obt_now() must read back exactly what obt_set() set, including across the 32-bit wrap. */
+/* The onboard clock interface (obt_set() is the action of the time-set TC[132,1], SW-OB-07, tested
+ * end to end in test_obdh_cmds.c). No scheduler runs here, so the tick count is 0 throughout and
+ * obt_now() must read back exactly what obt_set() set, including across the 32-bit wrap;
+ * obt_at_tick() applies the same offset to any tick (the HK stamp of a cycle's release). */
 static void test_obt_set(void) {
-    CHECK(obt_now() == 0u);
+    CHECK(obt_now() == 0u && obt_at_tick(20u) == 20u);
     obt_set(1000u);
-    CHECK(obt_now() == 1000u);
+    CHECK(obt_now() == 1000u && obt_at_tick(20u) == 1020u);
     obt_set(0xFFFFFFF0u);
     CHECK(obt_now() == 0xFFFFFFF0u);
     obt_set(0u);

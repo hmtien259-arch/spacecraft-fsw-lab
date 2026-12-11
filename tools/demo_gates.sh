@@ -62,12 +62,15 @@ case_ RED   "the same memory error: sanitizer build"                 "SAN=1 bash
 C="bash tools/check_traceability.sh"
 G="bash tools/capstone_gates.sh"
 case_ RED   "capstone requirement added, no traceability row"        "$C" capstone/requirements.md "| SW-FI-02 | With no" $'| SW-FI-03 | untested new one | test | new |\n| SW-FI-02 | With no'
-case_ RED   "capstone row marked verified with no test"              "$C" capstone/traceability.md "| - | SCN-05 | pending | test_store" "| - | SCN-05 | verified | test_store"
+case_ RED   "capstone row marked verified with no test"              "$C" capstone/traceability.md "| \`test_store_clear_tc\`, \`test_store_fill_report_tc\`, \`test_obdh_cmds_store_integrated\` | - | verified |" "| - | - | verified |"
 case_ RED   "capstone test named in traceability, never called"      "$C" capstone/tests/test_fault_inject.c $'    test_fault_inject_isolation();\n' ""
 case_ RED   "scenario coverage disagrees with traceability"          "$C" capstone/scenarios.md "| SYS-02, SW-TC-02, SW-TC-03 |" "| SYS-02, SW-TC-02 |"
 case_ RED   "fault injector visible in the nominal build (SW-FI-01)" "$G test" capstone/tests/fault_inject.h "#if defined(FSW_TEST)" "#if 1"
 case_ RED   "report outline loses a required section"                "$G report" capstone/report/outline.md "## 7. Limitations" "## 7. Hardware"
-case_ RED   "acceptance: a requirement still pending (--strict)"     "$C --strict" capstone/README.md "Capstone" "Capstone"
+# Every requirement verified since Session 17, so the acceptance form passes as is (GREEN); the RED
+# case reopens one row to show --strict still bites.
+case_ GREEN "acceptance: nothing pending (--strict, RED until S17)"  "$C --strict" capstone/README.md "Capstone" "Capstone"
+case_ RED   "acceptance: a requirement still pending (--strict)"     "$C --strict" capstone/traceability.md "| \`test_time_set_tc\`, \`test_obdh_cmds_time_integrated\` | - | verified |" "| \`test_time_set_tc\`, \`test_obdh_cmds_time_integrated\` | - | pending |"
 # Armed since Session 16 (FDIR product code exists), so the acceptance form now passes as is; the
 # case after it shows the armed FDIR branch floor biting: a guard with 8 conditions no test makes
 # true. (Not calling a capstone FDIR unit test is not enough: lab 05 and lab 06's back-to-back
@@ -89,7 +92,7 @@ case_ RED   "harness: scenario script has no end line"               "$A" capsto
 LIFO=$'{ const unsigned h = (s->head + STORE_CAP - 1u) % STORE_CAP; memcpy(out, s->slot[h], s->len[h]); *n = s->len[h]; if (stamp != NULL) { *stamp = s->stamp[h]; } s->head = h; s->count--; return 1; }\n    memcpy(out, s->slot[s->tail], s->len[s->tail]);'
 case_ RED   "SCN-01: HK store not drained on contact"                "$A" capstone/src/obdh.c "        drain(c, &c->hk_store); /* ... then routine housekeeping */" ""
 case_ RED   "SCN-01: store drains newest first (LIFO, not FIFO)"     "$A" capstone/src/store.c "    memcpy(out, s->slot[s->tail], s->len[s->tail]);" "$LIFO"
-case_ RED   "SCN-01: HK not stamped at production (time 0)"          "$A" capstone/src/app.c "hk_tm_build(tm, sizeof(tm), &s_hk_seq, obt_now(), &st)" "hk_tm_build(tm, sizeof(tm), &s_hk_seq, 0u, &st)"
+case_ RED   "SCN-01: HK not stamped at production (time 0)"          "$A" capstone/src/app.c "hk_tm_build(tm, sizeof(tm), &s_hk_seq, obt_at_tick((uint32_t) last), &st)" "hk_tm_build(tm, sizeof(tm), &s_hk_seq, 0u, &st)"
 case_ RED   "SCN-01: telemetry task produces HK every other cycle"   "$A" capstone/src/app.c "vTaskDelayUntil(&last, s_cycle_ticks);" "vTaskDelayUntil(&last, 2u * s_cycle_ticks);"
 case_ RED   "SCN-01 checks silently not run"                         "$A" capstone/tests/test_scn01.c 'return harness_run("SCN-01", script, scn01_checks);' "(void) script; (void) scn01_checks; return 0;"
 # SCN-03 and SCN-04, fault to safe mode and the watchdog (Session 16): the FDIR seen through the
@@ -104,10 +107,29 @@ case_ RED   "SCN-03: HK mode not driven by the FDIR state"           "$A" capsto
 case_ RED   "SCN-04: watchdog result not passed to the FDIR"         "$A" capstone/src/app.c "wd = watchdog_check(&s_wd, &stalled);" "(void) watchdog_check(&s_wd, &stalled);"
 case_ RED   "SCN-03 checks silently not run"                         "$A" capstone/tests/test_scn03.c 'return harness_run("SCN-03", script, scn03_checks);' "(void) script; (void) scn03_checks; return 0;"
 case_ RED   "SCN-04 checks silently not run"                         "$A" capstone/tests/test_scn04.c 'return harness_run("SCN-04", script, scn04_checks);' "(void) script; (void) scn04_checks; return 0;"
+# SCN-05 and SCN-06, the edges (Session 17): store overflow and rejected commands. The partial
+# execution case changes no report at all: only SCN-06's negative assertion (`executed` unchanged
+# across a bad command's cycle) can see it.
+STOPFULL=$'        s->dropped++;\n        return STORE_REJECTED; /* demo: stop on full */\n        s->tail = (s->tail + 1u) % STORE_CAP;'
+case_ RED   "SCN-05: full store refuses the newest (stop on full)"    "$A" capstone/src/store.c "        s->tail = (s->tail + 1u) % STORE_CAP;" "$STOPFULL"
+case_ RED   "SCN-05: overwrite of the oldest not counted"            "$A" capstone/src/store.c $'        s->count--;\n        s->dropped++;' "        s->count--;"
+case_ RED   "SCN-05: dropped count reset by the drain"               "$A" capstone/src/obdh.c "    while (store_get(s, buf, &n)) {" $'    s->dropped = 0;\n    while (store_get(s, buf, &n)) {'
+case_ RED   "SCN-05: FI_STORE_FULL hook not wired (injection inert)" "$A" capstone/src/app.c "        fi_store_full();" "        (void) fi_store_full;"
+case_ RED   "SCN-06: rejected command partly acted on (executed++)"  "$A" capstone/src/uplink.c $'        ctx->rejected++;\n        emit_verification(ctx, out, PUS_VER_ACCEPT_FAIL, pkt_id' $'        ctx->rejected++;\n        ctx->executed++;\n        emit_verification(ctx, out, PUS_VER_ACCEPT_FAIL, pkt_id'
+case_ RED   "SCN-06: CRC not checked (corrupt TC accepted)"          "$A" capstone/src/tc.c "    if (tc_crc16(buf, len - TC_PEC_LEN) != rx_crc) {" "    if (0 && tc_crc16(buf, len - TC_PEC_LEN) != rx_crc) {"
+case_ RED   "SCN-05 checks silently not run"                         "$A" capstone/tests/test_scn05.c 'return harness_run("SCN-05", script, scn05_checks);' "(void) script; (void) scn05_checks; return 0;"
+case_ RED   "SCN-06 checks silently not run"                         "$A" capstone/tests/test_scn06.c 'return harness_run("SCN-06", script, scn06_checks);' "(void) script; (void) scn06_checks; return 0;"
+# The requirements closed in Session 17 besides SCN-05/06: the real-time structure (SW-RT-01/02),
+# the OBDH commands (SW-OB-06/07) and the injector being inert when inactive (SW-FI-02).
+case_ RED   "SW-RT-01: sampler below telemetry (not rate monotonic)" "$A" capstone/src/app.h "#define APP_PRIO_SAMPLER   ( tskIDLE_PRIORITY + 5 )" "#define APP_PRIO_SAMPLER   ( tskIDLE_PRIORITY + 1 )"
+case_ RED   "SW-RT-02: reporter reaches the OBDH without the mutex"   "$A" capstone/src/app.c $'            (void) xSemaphoreTake(xObdhMutex, portMAX_DELAY);\n            const size_t n = obdh_build_hk' "            const size_t n = obdh_build_hk"
+case_ RED   "SW-OB-06: store clear also wipes the loss count"        "$A" capstone/src/store.c $'    s->count = 0u;\n    return n;' $'    s->count = 0u;\n    s->dropped = 0u;\n    return n;'
+case_ RED   "SW-OB-07: time-set TC not wired to the onboard clock"   "$A" capstone/src/app.c "    s_obdh.uplink.time_set_hook = obt_set;" "    (void) 0;"
+case_ RED   "SW-FI-02: test build differs with nothing injected"     "$A" capstone/src/sensors.c $'        s->bus_voltage = (float) fi_mv / 1000.0f;\n    }\n}' $'        s->bus_voltage = (float) fi_mv / 1000.0f;\n    }\n#if defined(FSW_TEST)\n    s->bus_voltage += 0.001f;\n#endif\n}'
 # The Session 13 brief's sketch, run as written (GNU grep): it passes on today's tree, where 17
 # requirements have no test, because traceability.md lists every ID. Expected GREEN = it cannot fail.
 SKETCH='for id in $(/usr/bin/grep -oE "(SYS|SW-[A-Z]+|)-[0-9]+" capstone/requirements.md | sort -u); do /usr/bin/grep -rqs "$id" capstone/tests capstone/traceability.md || { echo "UNTESTED: $id"; exit 1; }; done'
 case_ GREEN "brief's grep sketch, 17 requirements untested"         "$SKETCH" capstone/README.md "Capstone" "Capstone"
 
 if [ $missed -ne 0 ]; then echo "demo_gates: a gate did not behave as expected" >&2; exit 1; fi
-echo "demo_gates: every gate went red on its fault (the three expected GREENs: the plain build missing the memory error, the armed coverage gate passing its acceptance form, the brief's grep sketch)"
+echo "demo_gates: every gate went red on its fault (the four expected GREENs: the plain build missing the memory error, the coverage and traceability acceptance forms passing since Sessions 16 and 17, the brief's grep sketch)"

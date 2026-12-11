@@ -71,6 +71,7 @@
 #define INCLUDE_xTimerPendFunctionCall          0
 #define INCLUDE_xTaskAbortDelay                 0
 #define INCLUDE_xTaskGetHandle                  0
+#define INCLUDE_xSemaphoreGetMutexHolder        1 /* SW-RT-02 lock-holder check (app.c), Session 17 */
 #define INCLUDE_xTaskResumeFromISR              0
 
 /* A violated kernel invariant stops the run loudly (flight software philosophy, Sessions 4-5). */
