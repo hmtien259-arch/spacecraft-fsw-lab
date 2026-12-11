@@ -126,6 +126,13 @@ case_ RED   "SW-RT-02: reporter reaches the OBDH without the mutex"   "$A" capst
 case_ RED   "SW-OB-06: store clear also wipes the loss count"        "$A" capstone/src/store.c $'    s->count = 0u;\n    return n;' $'    s->count = 0u;\n    s->dropped = 0u;\n    return n;'
 case_ RED   "SW-OB-07: time-set TC not wired to the onboard clock"   "$A" capstone/src/app.c "    s_obdh.uplink.time_set_hook = obt_set;" "    (void) 0;"
 case_ RED   "SW-FI-02: test build differs with nothing injected"     "$A" capstone/src/sensors.c $'        s->bus_voltage = (float) fi_mv / 1000.0f;\n    }\n}' $'        s->bus_voltage = (float) fi_mv / 1000.0f;\n    }\n#if defined(FSW_TEST)\n    s->bus_voltage += 0.001f;\n#endif\n}'
+# Session 18, verification closure: the TM/TC unit tests (test_tmtc.c) see a header term dropped
+# from tc_parse that no scenario produces, and the report gate sees evidence that does not back the
+# report (a scenario log without its PASS line, a report pointing at a file that is not there).
+case_ RED   "TM/TC: TC type bit no longer checked (TM accepted)"      "$A" capstone/src/tc.c "h.version != 0 || h.type != 1 ||" "h.version != 0 ||"
+case_ RED   "TM/TC: sequence flags no longer checked (segment ok)"    "$A" capstone/src/tc.c " || h.seq_flags != 3) {" ") {"
+case_ RED   "report: a scenario log without its PASS line"           "$G report" capstone/report/evidence/scn03.log "SCN-03 PASS" "SCN-03 FAIL"
+case_ RED   "report: points to an evidence file that does not exist"  "$G report" capstone/report/report.md "evidence/coverage.md" "evidence/coverage-missing.md"
 # The Session 13 brief's sketch, run as written (GNU grep): it passes on today's tree, where 17
 # requirements have no test, because traceability.md lists every ID. Expected GREEN = it cannot fail.
 SKETCH='for id in $(/usr/bin/grep -oE "(SYS|SW-[A-Z]+|)-[0-9]+" capstone/requirements.md | sort -u); do /usr/bin/grep -rqs "$id" capstone/tests capstone/traceability.md || { echo "UNTESTED: $id"; exit 1; }; done'

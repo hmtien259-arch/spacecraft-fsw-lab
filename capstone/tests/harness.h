@@ -69,9 +69,13 @@ size_t tm_select_apid(const tm_view *in, size_t n, uint16_t apid, tm_view *out, 
  * must leave `executed` unchanged across its own cycle. */
 int harness_stats_at(uint32_t cycle, app_stats *out);
 
-/* Records one check result; prints the expression and location when it fails. */
+/* Records one check result; prints the expression and location when it fails. Checks are grouped by
+ * the calling function (CHECK passes __func__) and each group is reported as one line with its
+ * check count; HARNESS_VERBOSE=1 also prints every passing check. harness_check() is the
+ * ungrouped form, reported under "harness". */
+void harness_check_in(int ok, const char *expr, const char *file, int line, const char *func);
 void harness_check(int ok, const char *expr, const char *file, int line);
-#define CHECK(cond) harness_check((cond) != 0, #cond, __FILE__, __LINE__)
+#define CHECK(cond) harness_check_in((cond) != 0, #cond, __FILE__, __LINE__, __func__)
 
 /* Prints "<label> PASS (n checks passed)" or "<label> FAIL (...)" for the checks recorded so far;
  * returns 0 on pass, 1 if any failed or none ran. Used directly by unit-level test programs that

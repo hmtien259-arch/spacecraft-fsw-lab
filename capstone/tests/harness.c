@@ -261,15 +261,54 @@ size_t tm_select_apid(const tm_view *in, size_t n, uint16_t apid, tm_view *out, 
 
 static unsigned s_checks, s_failures;
 
-void harness_check(int ok, const char *expr, const char *file, int line) {
+/* Evidence (Session 18): checks are grouped by the function that made them, which in a scenario
+ * test is one frozen pass condition (test_scn03_recovery_ladder, ...). Each group is reported as one
+ * "ok"/"FAIL" line with its check count, so a run log shows which pass conditions held, not only a
+ * total. HARNESS_VERBOSE=1 also prints every passing assertion under its group. */
+static const char *s_group;      /* function of the current group, NULL = none open */
+static unsigned    s_group_checks, s_group_failures;
+
+static int verbose(void) {
+    static int v = -1; /* -1: not read from the environment yet */
+    if (v < 0) {
+        const char *e = getenv("HARNESS_VERBOSE");
+        v = (e != NULL && strcmp(e, "1") == 0) ? 1 : 0;
+    }
+    return v;
+}
+
+static void group_flush(void) {
+    if (s_group != NULL) {
+        printf("  %-4s %s (%u check%s)\n", s_group_failures == 0u ? "ok" : "FAIL", s_group, s_group_checks,
+               s_group_checks == 1u ? "" : "s");
+    }
+    s_group = NULL;
+    s_group_checks = s_group_failures = 0u;
+}
+
+void harness_check_in(int ok, const char *expr, const char *file, int line, const char *func) {
+    const char *g = func != NULL ? func : "harness";
+    if (s_group == NULL || strcmp(s_group, g) != 0) {
+        group_flush();
+        s_group = g;
+    }
     s_checks++;
+    s_group_checks++;
     if (!ok) {
         s_failures++;
+        s_group_failures++;
         printf("CHECK FAILED %s:%d: %s\n", file, line, expr);
+    } else if (verbose()) {
+        printf("         %s:%d: %s\n", file, line, expr);
     }
 }
 
+void harness_check(int ok, const char *expr, const char *file, int line) {
+    harness_check_in(ok, expr, file, line, NULL);
+}
+
 int harness_summary(const char *label) {
+    group_flush();
     const int ok = s_failures == 0u && s_checks > 0u;
     if (ok) {
         printf("%s PASS (%u checks passed)\n", label, s_checks);
@@ -318,6 +357,20 @@ static void dump_downlink(void) {
         printf("  [%2zu] cycle %2u  APID %3u  seq %3u  TM[%u,%u]  %zu bytes  data:", i, (unsigned) v[i].cycle,
                (unsigned) v[i].apid, (unsigned) v[i].seq, (unsigned) v[i].service, (unsigned) v[i].subtype, v[i].len);
         for (size_t k = 0; k < v[i].data_len && k < 18u; ++k) { printf(" %02X", v[i].data[k]); }
+        printf("\n");
+        if (verbose()) { /* evidence: the whole packet, so it can be decoded field by field */
+            printf("       raw:");
+            for (size_t k = 0; k < v[i].len; ++k) { printf(" %02X", v[i].raw[k]); }
+            printf("\n");
+        }
+    }
+    if (!verbose()) { return; }
+    printf("uplink log: the scripted frames, as sent\n");
+    for (size_t i = 0; i < s_scn.plan.n_events; ++i) {
+        const sim_event *e = &s_scn.plan.events[i];
+        if (e->kind != SIM_EV_UPLINK) { continue; }
+        printf("  cycle %2u  %zu bytes  raw:", (unsigned) e->cycle, e->frame.len);
+        for (size_t k = 0; k < e->frame.len; ++k) { printf(" %02X", e->frame.data[k]); }
         printf("\n");
     }
 }
